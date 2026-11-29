@@ -15,7 +15,12 @@ import './styles/index.css';
 
 import '@/i18n';
 import Loader from '@/components/shared/Loader';
-import { ReactQueryProvider, ThemeProvider, LocaleProvider } from '@/providers';
+import {
+  ReactQueryProvider,
+  ThemeProvider,
+  LocaleProvider,
+  themeInitScript,
+} from '@/providers';
 
 export const links: LinksFunction = () => [
   { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
@@ -23,10 +28,11 @@ export const links: LinksFunction = () => [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <Meta />
         <Links />
       </head>
