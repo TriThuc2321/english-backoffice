@@ -3,7 +3,9 @@
 .textarea,
 .checkbox__control,
 .select__trigger,
-.date-input-group {
+.date-input-group,
+.input-group,
+.input-otp__slot {
   @apply border-border border bg-transparent shadow-none;
 
   &:hover,
@@ -21,7 +23,18 @@
   }
 
   &:focus-within {
-    @apply ring-accent! border-accent! ring-1! ring-inset!;
+    @apply ring-accent! border-accent! bg-transparent! ring-1! ring-inset!;
+  }
+}
+
+/* InputOTP slots mark focus with data-active instead of :focus-within */
+.input-otp__slot {
+  &[data-filled='true'] {
+    @apply bg-transparent!;
+  }
+
+  &[data-active='true'] {
+    @apply ring-accent! border-accent! bg-transparent! ring-1! ring-inset!;
   }
 }
 

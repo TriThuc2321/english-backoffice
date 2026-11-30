@@ -1,6 +1,6 @@
 import { Button, Form, Link } from '@heroui/react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 
 import { FORGOT_PASSWORD_PATH } from '@/constants/auth';
 import { useLogin } from '@/hooks/apis/auth';
@@ -13,11 +13,13 @@ import AuthField from './AuthField';
 export default function EmailLoginForm() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { control, handleSubmit } = useLoginForm();
   const { mutate, isPending, error, reset } = useLogin();
 
   const onSubmit = handleSubmit((values) => {
     reset();
+    if (searchParams.size) setSearchParams({}, { replace: true });
     mutate(values, { onSuccess: () => navigate('/', { replace: true }) });
   });
 

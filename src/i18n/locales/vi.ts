@@ -70,6 +70,8 @@ const vi = {
     email: 'Email',
     password: 'Mật khẩu',
     forgotPassword: 'Quên mật khẩu?',
+    showPassword: 'Hiện mật khẩu',
+    hidePassword: 'Ẩn mật khẩu',
     loginButton: 'Đăng nhập',
     continueWithGoogle: 'Tiếp tục với Google',
     tagline: 'Trang quản trị',

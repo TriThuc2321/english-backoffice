@@ -1,10 +1,20 @@
-import { FieldError, Input, Label, TextField } from '@heroui/react';
+import {
+  Button,
+  FieldError,
+  Input,
+  InputGroup,
+  Label,
+  TextField,
+} from '@heroui/react';
+import { useState } from 'react';
 import {
   type Control,
   Controller,
   type FieldValues,
   type Path,
 } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { LuEye, LuEyeOff } from 'react-icons/lu';
 
 type AuthFieldProps<T extends FieldValues> = {
   control: Control<T>;
@@ -25,6 +35,10 @@ export default function AuthField<T extends FieldValues>({
   inputMode,
   labelAside,
 }: AuthFieldProps<T>) {
+  const { t } = useTranslation();
+  const [isVisible, setIsVisible] = useState(false);
+  const isPassword = type === 'password';
+
   return (
     <Controller
       control={control}
@@ -32,7 +46,7 @@ export default function AuthField<T extends FieldValues>({
       render={({ field, fieldState: { error } }) => (
         <TextField
           name={field.name}
-          type={type}
+          type={isPassword && isVisible ? 'text' : type}
           autoComplete={autoComplete}
           value={field.value ?? ''}
           onChange={field.onChange}
@@ -45,11 +59,30 @@ export default function AuthField<T extends FieldValues>({
             <Label>{label}</Label>
             {labelAside}
           </div>
-          <Input
-            ref={field.ref}
-            inputMode={inputMode}
-            className="h-11 text-base"
-          />
+          {isPassword ? (
+            <InputGroup className="h-11">
+              <InputGroup.Input ref={field.ref} className="text-base" />
+              <InputGroup.Suffix className="pr-1">
+                <Button
+                  isIconOnly
+                  size="sm"
+                  variant="ghost"
+                  aria-label={
+                    isVisible ? t('auth.hidePassword') : t('auth.showPassword')
+                  }
+                  onPress={() => setIsVisible((v) => !v)}
+                >
+                  {isVisible ? <LuEyeOff /> : <LuEye />}
+                </Button>
+              </InputGroup.Suffix>
+            </InputGroup>
+          ) : (
+            <Input
+              ref={field.ref}
+              inputMode={inputMode}
+              className="h-11 text-base"
+            />
+          )}
           <FieldError>{error?.message}</FieldError>
         </TextField>
       )}

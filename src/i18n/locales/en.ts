@@ -70,6 +70,8 @@ const en = {
     email: 'Email',
     password: 'Password',
     forgotPassword: 'Forgot password?',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
     loginButton: 'Sign in',
     continueWithGoogle: 'Continue with Google',
     tagline: 'Back office',
