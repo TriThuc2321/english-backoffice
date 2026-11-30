@@ -72,7 +72,7 @@ export default function AuthField<T extends FieldValues>({
                   }
                   onPress={() => setIsVisible((v) => !v)}
                 >
-                  {isVisible ? <LuEyeOff /> : <LuEye />}
+                  {isVisible ? <LuEye /> : <LuEyeOff />}
                 </Button>
               </InputGroup.Suffix>
             </InputGroup>
