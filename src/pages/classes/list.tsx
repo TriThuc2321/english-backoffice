@@ -1,0 +1,173 @@
+import { Card, Input, Label, TextField } from '@heroui/react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { LuPlus } from 'react-icons/lu';
+import { useNavigate, useSearchParams, type MetaFunction } from 'react-router';
+
+import { ClassesTable } from '@/components/classes';
+import { TeacherPicker } from '@/components/classes/TeachersField';
+import MyButton from '@/components/shared/Button';
+import FilterSelect from '@/components/shared/FilterSelect';
+import { EMPTY_LIST } from '@/constants/common';
+import { useDebounce } from '@/hooks';
+import { useGetCampuses } from '@/hooks/apis/campuses';
+import { useGetClasses } from '@/hooks/apis/classes';
+import { useGetCourses } from '@/hooks/apis/courses';
+import { PermissionAction, SubjectName } from '@/types/auth';
+import { ClassState } from '@/types/class';
+import { pageMeta } from '@/utils/metadata';
+
+export const meta: MetaFunction = () =>
+  pageMeta('Classes', 'Manage classes in the MyEnglish platform.');
+
+const ALL = 'all';
+
+type FilterKey = 'campusId' | 'courseId' | 'state' | 'teacherId';
+
+export default function ClassesPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const page = Number(searchParams.get('page') ?? 1);
+  const take = Number(searchParams.get('take') ?? 10);
+  const campusId = searchParams.get('campusId') ?? '';
+  const courseId = searchParams.get('courseId') ?? '';
+  const state = (searchParams.get('state') ?? '') as ClassState | '';
+  const teacherId = searchParams.get('teacherId') ?? '';
+
+  const searchParam = searchParams.get('search') ?? '';
+
+  const [search, setSearch] = useState(searchParam);
+  const debouncedSearch = useDebounce(search, 500);
+
+  const setFilter = (key: FilterKey, value: string) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (!value || value === ALL) next.delete(key);
+        else next.set(key, value);
+        next.delete('page');
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  useEffect(() => {
+    const next = debouncedSearch.trim();
+    if (next === searchParam) return;
+    setSearchParams(
+      (prev) => {
+        if (next) prev.set('search', next);
+        else prev.delete('search');
+        prev.delete('page');
+        return prev;
+      },
+      { replace: true },
+    );
+  }, [debouncedSearch, searchParam, setSearchParams]);
+
+  const { data: campusesData } = useGetCampuses({ take: 1000 });
+  const { data: coursesData } = useGetCourses({ take: 1000 });
+
+  const { data, isLoading } = useGetClasses({
+    page,
+    take,
+    search: searchParam || undefined,
+    campusId: campusId || undefined,
+    courseId: courseId || undefined,
+    state: state || undefined,
+    teacherId: teacherId || undefined,
+  });
+
+  const classes = data?.data ?? EMPTY_LIST;
+  const total = data?.meta?.totalCount ?? 0;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Card>
+        <Card.Header className="flex-col justify-between gap-3 md:flex-row md:items-end">
+          <div className="flex flex-col flex-wrap gap-3 md:flex-row md:items-end">
+            <TextField
+              value={search}
+              onChange={setSearch}
+              aria-label="Search classes"
+            >
+              <Label>{t('common.search')}</Label>
+              <Input
+                className="ml-0.5 md:w-56"
+                placeholder={t('classes.searchPlaceholder')}
+              />
+            </TextField>
+            <FilterSelect
+              label={t('classes.filters.campus')}
+              value={campusId || ALL}
+              options={[
+                { id: ALL, label: t('classes.filters.allCampuses') },
+                ...(campusesData?.data ?? []).map((c) => ({
+                  id: c.id,
+                  label: c.name,
+                })),
+              ]}
+              onChange={(value) => setFilter('campusId', value)}
+            />
+            <FilterSelect
+              label={t('classes.filters.course')}
+              value={courseId || ALL}
+              options={[
+                { id: ALL, label: t('classes.filters.allCourses') },
+                ...(coursesData?.data ?? []).map((c) => ({
+                  id: c.id,
+                  label: c.name,
+                })),
+              ]}
+              onChange={(value) => setFilter('courseId', value)}
+            />
+            <FilterSelect
+              label={t('classes.filters.state')}
+              value={state || ALL}
+              options={[
+                { id: ALL, label: t('classes.filters.allStates') },
+                ...Object.values(ClassState).map((s) => ({
+                  id: s,
+                  label: t(`classes.state.${s}`),
+                })),
+              ]}
+              onChange={(value) => setFilter('state', value)}
+            />
+            <TeacherPicker
+              className="md:w-56"
+              label={t('classes.filters.teacher')}
+              value={teacherId}
+              selectedLabel=""
+              allowsClear
+              onChange={(id) => setFilter('teacherId', id)}
+            />
+          </div>
+
+          <MyButton
+            className="self-end"
+            I={PermissionAction.Create}
+            a={SubjectName.Classes}
+            variant="primary"
+            onPress={() => navigate('/classes/create')}
+          >
+            <LuPlus className="size-4" />
+            {t('classes.createButton')}
+          </MyButton>
+        </Card.Header>
+
+        <Card.Content className="p-0">
+          <ClassesTable
+            data={classes}
+            isLoading={isLoading}
+            page={page}
+            take={take}
+            total={total}
+          />
+        </Card.Content>
+      </Card>
+    </div>
+  );
+}

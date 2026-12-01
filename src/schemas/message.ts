@@ -27,4 +27,9 @@ export const VALIDATION_MESSAGE = {
   BAND_INVALID: 'Bands go from 0 to 9 in steps of 0.5',
   FEEDBACK_TOO_LONG: 'Feedback can be at most 5000 characters',
   ONE_PRIMARY_GUARDIAN: 'Only one guardian can be primary',
+  INVALID_TIME: 'Use the HH:MM format',
+  END_TIME_AFTER_START: 'End time must be after start time',
+  END_DATE_AFTER_START: 'End date must be on or after the start date',
+  ONE_MAIN_TEACHER: 'Only one teacher can be the main teacher',
+  TEACHER_UNIQUE: 'Each teacher can be added only once',
 };

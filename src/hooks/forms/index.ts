@@ -11,3 +11,4 @@ export { default as useLoginForm } from './useLogin';
 export { default as useForgotPasswordForm } from './useForgotPassword';
 export { default as useResetPasswordForm } from './useResetPassword';
 export { default as useCreateEditCourseForm } from './useCreateEditCourse';
+export { default as useCreateEditClassForm } from './useCreateEditClass';

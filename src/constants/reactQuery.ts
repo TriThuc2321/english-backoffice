@@ -61,6 +61,14 @@ export const REACT_QUERY_KEYS = {
     LIST: 'course.list',
     BY_ID: 'course.byId',
   },
+  CLASS: {
+    LIST: 'class.list',
+    BY_ID: 'class.byId',
+  },
+  ENROLLMENT: {
+    BY_CLASS: 'enrollment.byClass',
+    BY_STUDENT: 'enrollment.byStudent',
+  },
   GRADING: {
     QUEUE: 'grading.queue',
     SECTION: 'grading.section',
