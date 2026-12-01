@@ -1,17 +1,16 @@
 import { Button, Chip } from '@heroui/react';
 import { useTranslation } from 'react-i18next';
-import { LuChartColumn, LuPencil } from 'react-icons/lu';
+import { LuPencil } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 
 import MyButton from '@/components/shared/Button';
 import DetailField, { InfoCard } from '@/components/shared/DetailField';
+import { getStatusLabel, statusColorMap } from '@/components/shared/status';
 import { useGetStudentById } from '@/hooks/apis/students';
 import { PermissionAction, SubjectName } from '@/types/auth';
-import { StudentSegment } from '@/types/student';
 import { formatDateTime } from '@/utils/datetime';
 
 import AuditItem from '../shared/AuditItem';
-import { segmentColorMap } from './constants';
 import StudentSkeleton from './Skeleton';
 
 type ViewStudentProps = {
@@ -26,63 +25,57 @@ const ViewStudent = ({ id }: ViewStudentProps) => {
   if (isLoading) return <StudentSkeleton />;
   if (!student) return null;
 
-  const isKidSegment =
-    student.segment === StudentSegment.KIDS ||
-    student.segment === StudentSegment.TEENS;
-
   return (
     <div className="flex flex-col gap-4">
       <div className="bg-default-50/60 flex items-center gap-4 rounded-3xl border p-5">
         <div className="min-w-0 flex-1">
           <p className="text-default-900 text-base font-semibold">
-            {[student.user.firstName, student.user.lastName]
-              .filter(Boolean)
-              .join(' ') || '-'}
+            {[student.firstName, student.lastName].filter(Boolean).join(' ')}
           </p>
           <p className="text-default-500 mt-0.5 text-sm">
-            {student.user.email ?? student.user.phone ?? '-'}
+            {student.email ?? student.phone ?? '-'}
           </p>
-          <p className="text-default-400 font-mono text-xs">
-            {student.studentCode}
-          </p>
+          <p className="text-default-400 font-mono text-xs">{student.code}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          {student.segment && (
-            <Chip
-              color={segmentColorMap[student.segment]}
-              size="sm"
-              variant="soft"
-            >
-              <Chip.Label>{student.segment}</Chip.Label>
-            </Chip>
-          )}
+          <Chip color={statusColorMap[student.status]} size="sm" variant="soft">
+            <Chip.Label>{getStatusLabel(t, student.status)}</Chip.Label>
+          </Chip>
+          <Chip
+            color={student.hasAccount ? 'success' : 'default'}
+            size="sm"
+            variant="soft"
+          >
+            <Chip.Label>
+              {student.hasAccount
+                ? t('students.hasAccount')
+                : t('students.noAccount')}
+            </Chip.Label>
+          </Chip>
         </div>
       </div>
 
       <InfoCard title={t('students.form.basicInfo')}>
-        <DetailField label={t('students.table.studentCode')}>
-          <span className="font-mono text-sm">{student.studentCode}</span>
+        <DetailField label={t('students.table.code')}>
+          <span className="font-mono text-sm">{student.code}</span>
         </DetailField>
-        <DetailField label={t('students.table.segment')}>
-          {student.segment}
-        </DetailField>
-        <DetailField label={t('students.table.entryLevel')}>
-          {student.entryLevelCode ?? '-'}
+        <DetailField label={t('students.table.homeCampus')}>
+          {student.homeCampus?.name ?? '-'}
         </DetailField>
       </InfoCard>
 
       <InfoCard title={t('students.form.contactInfo')}>
         <DetailField label={t('students.table.email')}>
-          {student.user.email ?? '-'}
+          {student.email ?? '-'}
         </DetailField>
         <DetailField label={t('students.table.phone')}>
-          {student.user.phone ?? '-'}
+          {student.phone ?? '-'}
         </DetailField>
         <DetailField label={t('students.table.dob')}>
-          {formatDateTime(student.user.dateOfBirth ?? undefined) ?? '-'}
+          {formatDateTime(student.dateOfBirth ?? undefined) ?? '-'}
         </DetailField>
         <DetailField label={t('cmsUsers.form.gender')}>
-          {student.user.gender ?? '-'}
+          {student.gender ?? '-'}
         </DetailField>
         {student.note && (
           <DetailField label={t('students.form.note')} span="full">
@@ -91,22 +84,26 @@ const ViewStudent = ({ id }: ViewStudentProps) => {
         )}
       </InfoCard>
 
-      {isKidSegment && (
-        <InfoCard title={t('students.form.parentInfo')}>
-          <DetailField label={t('students.form.parentName')}>
-            {student.parentName ?? '-'}
+      <InfoCard title={t('students.guardians.title')}>
+        {student.guardians.length === 0 && (
+          <DetailField label={t('students.guardians.title')} span="full">
+            -
           </DetailField>
-          <DetailField label={t('students.form.parentPhone')}>
-            {student.parentPhone ?? '-'}
+        )}
+        {student.guardians.map((g) => (
+          <DetailField
+            key={g.id}
+            label={`${t(`students.relationship.${g.relationship}`)}${g.isPrimary ? ` (${t('students.guardians.primary')})` : ''}`}
+          >
+            <div className="flex flex-col">
+              <span>{g.fullName}</span>
+              <span className="text-default-500 text-xs">
+                {[g.phone, g.email].filter(Boolean).join(' - ')}
+              </span>
+            </div>
           </DetailField>
-          <DetailField label={t('students.form.parentEmail')}>
-            {student.parentEmail ?? '-'}
-          </DetailField>
-          <DetailField label={t('students.form.parentRelationship')}>
-            {student.parentRelationship ?? '-'}
-          </DetailField>
-        </InfoCard>
-      )}
+        ))}
+      </InfoCard>
 
       <InfoCard title={t('common.audit')}>
         <DetailField label={t('common.createdBy')}>
@@ -127,15 +124,6 @@ const ViewStudent = ({ id }: ViewStudentProps) => {
         <Button variant="outline" onPress={() => navigate('/students')}>
           {t('common.back')}
         </Button>
-        <MyButton
-          I={PermissionAction.Read}
-          a={SubjectName.Assessments}
-          variant="outline"
-          onPress={() => navigate(`/attempts?userId=${student.user.id}`)}
-        >
-          <LuChartColumn className="size-4" />
-          {t('students.viewResults')}
-        </MyButton>
         <MyButton
           I={PermissionAction.Update}
           a={SubjectName.Students}

@@ -13,6 +13,7 @@ import type { Student } from '@/types/student';
 
 import AuditItem from '@/components/shared/AuditItem';
 import MyButton from '@/components/shared/Button';
+import { getStatusLabel, statusColorMap } from '@/components/shared/status';
 import FooterTable from '@/components/shared/table/FooterTable';
 import TanstackTable from '@/components/shared/table/TanstackTable';
 import { useCan } from '@/configs/casl/can.config';
@@ -20,8 +21,6 @@ import ConfirmWrapper from '@/configs/ConfirmWrapper';
 import { useDeleteStudent } from '@/hooks/apis/students';
 import { PermissionAction, SubjectName } from '@/types/auth';
 import { formatDateTime } from '@/utils/datetime';
-
-import { segmentColorMap } from './constants';
 
 const columnHelper = createColumnHelper<Student>();
 
@@ -75,7 +74,7 @@ function StudentActionsCell({
           a={SubjectName.Students}
           title={t('students.deleteTitle')}
           description={t('students.deleteConfirm', {
-            name: row.original.user?.firstName ?? row.original.studentCode,
+            name: row.original.firstName,
           })}
           onConfirm={handleDelete}
         >
@@ -134,9 +133,7 @@ function StudentActionsCell({
                   <ConfirmWrapper
                     title={t('students.deleteTitle')}
                     description={t('students.deleteConfirm', {
-                      name:
-                        row.original.user?.firstName ??
-                        row.original.studentCode,
+                      name: row.original.firstName,
                     })}
                     onConfirm={handleDelete}
                   >
@@ -176,17 +173,16 @@ export default function StudentsTable({
 
   const columns = useMemo(
     () => [
-      columnHelper.accessor('studentCode', {
+      columnHelper.accessor('code', {
         enableSorting: false,
-        header: t('students.table.studentCode'),
+        header: t('students.table.code'),
         cell: (info) => (
-          <span className="font-mono text-sm">{info.getValue() ?? '-'}</span>
+          <span className="font-mono text-sm">{info.getValue()}</span>
         ),
       }),
       columnHelper.accessor(
         (row) =>
-          [row.user?.firstName, row.user?.lastName].filter(Boolean).join(' ') ||
-          null,
+          [row.firstName, row.lastName].filter(Boolean).join(' ') || null,
         {
           id: 'fullName',
           enableSorting: false,
@@ -194,41 +190,44 @@ export default function StudentsTable({
           cell: (info) => info.getValue() ?? '-',
         },
       ),
-      columnHelper.accessor('segment', {
-        enableSorting: false,
-        header: t('students.table.segment'),
-        cell: (info) => {
-          const value = info.getValue();
-          if (!value) return '-';
-          return (
-            <Chip color={segmentColorMap[value]} size="sm" variant="soft">
-              <Chip.Label>{value}</Chip.Label>
-            </Chip>
-          );
-        },
-      }),
-      columnHelper.accessor('entryLevelCode', {
-        enableSorting: false,
-        header: t('students.table.entryLevel'),
-        cell: (info) => info.getValue() ?? '-',
-      }),
-      columnHelper.accessor((row) => row.user?.phone, {
-        id: 'phone',
-        enableSorting: false,
-        header: t('students.table.phone'),
-        cell: (info) => info.getValue() ?? '-',
-      }),
-      columnHelper.accessor((row) => row.user?.email, {
-        id: 'email',
-        enableSorting: false,
-        header: t('students.table.email'),
-        cell: (info) => info.getValue() ?? '-',
-      }),
-      columnHelper.accessor((row) => row.user?.dateOfBirth, {
-        id: 'dateOfBirth',
+      columnHelper.accessor('dateOfBirth', {
         enableSorting: false,
         header: t('students.table.dob'),
         cell: (info) => formatDateTime(info.getValue() ?? undefined),
+      }),
+      columnHelper.display({
+        id: 'guardian',
+        header: t('students.table.guardian'),
+        cell: ({ row }) => {
+          const { guardians } = row.original;
+          const guardian = guardians.find((g) => g.isPrimary) ?? guardians[0];
+          if (!guardian) return '-';
+          return (
+            <div className="flex flex-col">
+              <span>{guardian.fullName}</span>
+              <span className="text-default-500 text-xs">{guardian.phone}</span>
+            </div>
+          );
+        },
+      }),
+      columnHelper.accessor((row) => row.homeCampus?.name, {
+        id: 'homeCampus',
+        enableSorting: false,
+        header: t('students.table.homeCampus'),
+        cell: (info) => info.getValue() ?? '-',
+      }),
+      columnHelper.accessor('status', {
+        enableSorting: false,
+        header: t('students.table.status'),
+        cell: (info) => (
+          <Chip
+            color={statusColorMap[info.getValue()]}
+            size="sm"
+            variant="soft"
+          >
+            <Chip.Label>{getStatusLabel(t, info.getValue())}</Chip.Label>
+          </Chip>
+        ),
       }),
       columnHelper.accessor('auditMetadata', {
         enableSorting: false,

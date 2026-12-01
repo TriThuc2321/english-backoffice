@@ -26,4 +26,5 @@ export const VALIDATION_MESSAGE = {
   CRITERION_REQUIRED: 'Choose a band',
   BAND_INVALID: 'Bands go from 0 to 9 in steps of 0.5',
   FEEDBACK_TOO_LONG: 'Feedback can be at most 5000 characters',
+  ONE_PRIMARY_GUARDIAN: 'Only one guardian can be primary',
 };

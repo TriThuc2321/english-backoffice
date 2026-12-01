@@ -2,17 +2,41 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 
 import type { CreateEditStudentFormData } from '@/schemas/student';
+import type { Student } from '@/types/student';
 
 import { useEditStudent, useGetStudentById } from '@/hooks/apis/students';
 import useCreateEditStudentForm from '@/hooks/forms/useCreateEditStudent';
-import { StudentSegment, StudentStatus } from '@/types/student';
+import { Status } from '@/types/common';
+import { dirtyPayload } from '@/utils/dirtyPayload';
 
 import StudentSkeleton from './Skeleton';
 import StudentForm from './StudentForm';
+import { toStudentPayload } from './toStudentPayload';
 
 type EditStudentProps = {
   id: string;
 };
+
+const toFormValues = (student: Student): CreateEditStudentFormData => ({
+  code: student.code,
+  firstName: student.firstName,
+  lastName: student.lastName ?? '',
+  dateOfBirth: student.dateOfBirth ?? '',
+  gender: student.gender,
+  phone: student.phone ?? '',
+  email: student.email ?? '',
+  homeCampusId: student.homeCampus?.id ?? '',
+  note: student.note ?? '',
+  status: student.status === Status.INACTIVE ? Status.INACTIVE : Status.ACTIVE,
+  guardians: student.guardians.map((g) => ({
+    guardianId: g.id,
+    fullName: g.fullName,
+    phone: g.phone,
+    email: g.email ?? '',
+    relationship: g.relationship,
+    isPrimary: g.isPrimary,
+  })),
+});
 
 const EditStudent = ({ id }: EditStudentProps) => {
   const navigate = useNavigate();
@@ -21,59 +45,41 @@ const EditStudent = ({ id }: EditStudentProps) => {
 
   const form = useCreateEditStudentForm({
     defaultValues: {
-      studentCode: '',
+      code: '',
       firstName: '',
       lastName: '',
-      segment: StudentSegment.KIDS,
-      status: StudentStatus.ACTIVE,
-      dob: '',
+      dateOfBirth: '',
       gender: null,
       phone: '',
       email: '',
-      entryLevelCode: '',
+      homeCampusId: '',
       note: '',
-      parentName: '',
-      parentPhone: '',
-      parentEmail: '',
-      parentRelationship: null,
+      status: Status.ACTIVE,
+      guardians: [],
     },
   });
 
   useEffect(() => {
-    if (!studentData) return;
-    form.reset({
-      studentCode: studentData.studentCode ?? '',
-      firstName: studentData.user.firstName ?? '',
-      lastName: studentData.user.lastName ?? '',
-      segment: studentData.segment,
-      status: studentData.status,
-      dob: studentData.user.dateOfBirth ?? '',
-      gender: studentData.user.gender ?? null,
-      phone: studentData.user.phone ?? '',
-      email: studentData.user.email ?? '',
-      entryLevelCode: studentData.entryLevelCode ?? '',
-      note: studentData.note ?? '',
-      parentName: studentData.parentName ?? '',
-      parentPhone: studentData.parentPhone ?? '',
-      parentEmail: studentData.parentEmail ?? '',
-      parentRelationship: studentData.parentRelationship ?? null,
-    });
+    if (studentData) form.reset(toFormValues(studentData));
   }, [studentData, form]);
 
-  const onSubmit = async (payload: CreateEditStudentFormData) => {
+  const onSubmit = async (values: CreateEditStudentFormData) => {
+    if (!studentData) return;
+    const { guardians, ...scalars } = toStudentPayload(values);
+    const { dirtyFields } = form.formState;
+    // PATCH replaces every guardian link, so send the array only when it changed.
+    const initialGuardians = toStudentPayload(
+      toFormValues(studentData),
+    ).guardians;
+    const guardiansChanged =
+      JSON.stringify(guardians) !== JSON.stringify(initialGuardians);
+
     try {
       await editStudent({
         id,
-        ...payload,
-        studentCode: payload.studentCode || undefined,
-        dob: payload.dob || undefined,
-        phone: payload.phone || undefined,
-        email: payload.email || undefined,
-        entryLevelCode: payload.entryLevelCode || undefined,
-        parentName: payload.parentName || undefined,
-        parentPhone: payload.parentPhone || undefined,
-        parentEmail: payload.parentEmail || undefined,
-        note: payload.note || undefined,
+        ...dirtyPayload(scalars, dirtyFields),
+        ...(dirtyFields.status && { status: values.status }),
+        ...(guardiansChanged && { guardians }),
       });
       navigate('/students');
     } catch (error) {
@@ -89,6 +95,7 @@ const EditStudent = ({ id }: EditStudentProps) => {
       onSubmit={onSubmit}
       isSubmitting={isEditing}
       isEdit
+      showStatus
       onCancel={() => navigate('/students')}
     />
   );

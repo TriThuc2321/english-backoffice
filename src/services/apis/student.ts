@@ -1,4 +1,4 @@
-import type { Message } from '@/types/common';
+import type { DeleteResult } from '@/types/common';
 import type {
   CreateStudentPayload,
   EditStudentPayload,
@@ -18,7 +18,7 @@ const studentApi = {
     axiosInstance.post('/students', payload),
   edit: ({ id, ...payload }: EditStudentPayload): Promise<Student> =>
     axiosInstance.patch(`/students/${id}`, payload),
-  delete: (ids: string[]): Promise<Message> =>
+  delete: (ids: string[]): Promise<DeleteResult> =>
     axiosInstance.delete('/students', { data: { ids } }),
 };
 

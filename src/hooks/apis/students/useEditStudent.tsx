@@ -2,8 +2,11 @@ import { toast } from '@heroui/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
+import type { ApiError } from '@/types/common';
+
 import { REACT_QUERY_KEYS } from '@/constants/reactQuery';
 import { studentApi } from '@/services/apis';
+import { errorMessage } from '@/utils/apiFeedback';
 
 const useEditStudent = () => {
   const queryClient = useQueryClient();
@@ -22,7 +25,10 @@ const useEditStudent = () => {
     },
     onError: (err) => {
       toast.danger(t('students.toast.updateError'), {
-        description: err.message,
+        description: errorMessage(
+          err as ApiError,
+          'students.toast.updateError',
+        ),
       });
     },
   });
