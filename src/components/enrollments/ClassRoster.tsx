@@ -70,7 +70,7 @@ const ClassRoster = ({ classItem }: ClassRosterProps) => {
         header: t('enrollments.table.student'),
         cell: ({ row }) => (
           <Link
-            className="text-accent hover:underline"
+            className="link-nav"
             to={`/students/${row.original.student.id}`}
           >
             {studentName(row.original)}
@@ -99,7 +99,7 @@ const ClassRoster = ({ classItem }: ClassRosterProps) => {
               header: t('common.actions'),
               cell: ({ row }) =>
                 row.original.state === EnrollmentState.ACTIVE && (
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 whitespace-nowrap">
                     <Button
                       size="sm"
                       variant="outline"

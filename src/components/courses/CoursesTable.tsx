@@ -174,6 +174,9 @@ export default function CoursesTable({
       columnHelper.accessor('code', {
         enableSorting: false,
         header: t('courses.table.code'),
+        cell: (info) => (
+          <span className="font-mono text-sm">{info.getValue()}</span>
+        ),
       }),
       columnHelper.accessor('name', {
         enableSorting: false,

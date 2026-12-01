@@ -5,11 +5,11 @@ import { ClassState } from '@/types/class';
 
 const stateColorMap: Record<
   ClassState,
-  'default' | 'accent' | 'success' | 'danger'
+  'default' | 'warning' | 'success' | 'danger'
 > = {
-  [ClassState.PLANNED]: 'default',
+  [ClassState.PLANNED]: 'warning',
   [ClassState.ONGOING]: 'success',
-  [ClassState.FINISHED]: 'accent',
+  [ClassState.FINISHED]: 'default',
   [ClassState.CANCELLED]: 'danger',
 };
 

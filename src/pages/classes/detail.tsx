@@ -21,7 +21,7 @@ export default function ViewClassPage() {
         <Breadcrumbs.Item>{t('classes.detailTitle')}</Breadcrumbs.Item>
       </Breadcrumbs>
 
-      <Card className="mx-auto w-full max-w-3xl">
+      <Card className="mx-auto w-full max-w-5xl">
         <Card.Content>{id && <ViewClass id={id} />}</Card.Content>
       </Card>
     </div>

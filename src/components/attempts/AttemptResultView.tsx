@@ -54,7 +54,7 @@ const AttemptResultView = ({ id }: { id: string }) => {
     return (
       <div className="flex flex-col items-center gap-2 py-12">
         <p>{message}</p>
-        <Link to="/attempts" className="text-accent hover:underline">
+        <Link to="/attempts" className="link-nav">
           {t('attempts.result.backToList')}
         </Link>
       </div>
@@ -111,7 +111,7 @@ const AttemptResultView = ({ id }: { id: string }) => {
             )}
             <Link
               to={`/attempts?userId=${student.id}`}
-              className="text-accent text-sm hover:underline"
+              className="link-nav text-sm"
             >
               {t('attempts.result.otherAttempts')}
             </Link>

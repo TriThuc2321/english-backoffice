@@ -53,7 +53,7 @@ const SchedulesField = ({ form }: SchedulesFieldProps) => {
                   }
                   isInvalid={!!rowErrors?.weekday}
                 >
-                  <Label>{t('classes.form.weekday')}</Label>
+                  <Label isRequired>{t('classes.form.weekday')}</Label>
                   <Select.Trigger>
                     <Select.Value />
                     <Select.Indicator />
@@ -90,7 +90,7 @@ const SchedulesField = ({ form }: SchedulesFieldProps) => {
                     onBlur={field.onBlur}
                     isInvalid={!!rowErrors?.[name]}
                   >
-                    <Label>{t(`classes.form.${name}`)}</Label>
+                    <Label isRequired>{t(`classes.form.${name}`)}</Label>
                     <Input ref={field.ref} type="time" />
                     <FieldError>{rowErrors?.[name]?.message}</FieldError>
                   </TextField>

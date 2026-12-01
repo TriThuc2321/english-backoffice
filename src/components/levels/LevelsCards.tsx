@@ -1,7 +1,12 @@
 import { Button, Dropdown, Skeleton } from '@heroui/react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuEllipsisVertical, LuPencil, LuTrash2 } from 'react-icons/lu';
+import {
+  LuArrowRight,
+  LuEllipsisVertical,
+  LuPencil,
+  LuTrash2,
+} from 'react-icons/lu';
 import { Link, useNavigate } from 'react-router';
 
 import type { Level } from '@/types/level';
@@ -51,13 +56,14 @@ function LevelCard({
               {level.maxAge ?? '-'}
             </span>
           )}
-          <Link
-            to={`/courses?levelId=${level.id}`}
-            className="text-primary hover:underline"
-          >
-            {t('levels.coursesLink')}
-          </Link>
         </div>
+        <Link
+          to={`/courses?levelId=${level.id}`}
+          className="link-action mt-1 inline-flex w-fit items-center gap-1 text-xs"
+        >
+          {t('levels.coursesLink')}
+          <LuArrowRight className="size-3.5" />
+        </Link>
       </div>
 
       <div className="hidden shrink-0 items-center gap-2 md:flex">

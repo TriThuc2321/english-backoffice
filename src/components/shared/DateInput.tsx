@@ -14,6 +14,7 @@ type DateInputProps = {
   value: string;
   onChange: (value: string) => void;
   isInvalid?: boolean;
+  isRequired?: boolean;
   errorMessage?: string;
 };
 
@@ -22,6 +23,7 @@ const DateInput = ({
   value,
   onChange,
   isInvalid,
+  isRequired,
   errorMessage,
 }: DateInputProps) => (
   <DatePicker
@@ -30,7 +32,7 @@ const DateInput = ({
     onChange={(date: DateValue | null) => onChange(date?.toString() ?? '')}
     isInvalid={isInvalid}
   >
-    <Label>{label}</Label>
+    <Label isRequired={isRequired}>{label}</Label>
     <DateField.Group fullWidth>
       <DateField.Input>
         {(seg) => <DateField.Segment segment={seg} />}

@@ -1,10 +1,13 @@
-import { Card, Input, Label, TextField } from '@heroui/react';
+import type { Key } from '@heroui/react';
+
+import { Card, Input, Label, Tabs, TextField } from '@heroui/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuPlus } from 'react-icons/lu';
 import { useNavigate, useSearchParams, type MetaFunction } from 'react-router';
 
 import { ClassesTable } from '@/components/classes';
+import ClassCalendar from '@/components/classes/calendar/ClassCalendar';
 import { TeacherPicker } from '@/components/classes/TeachersField';
 import MyButton from '@/components/shared/Button';
 import FilterSelect from '@/components/shared/FilterSelect';
@@ -36,6 +39,23 @@ export default function ClassesPage() {
   const courseId = searchParams.get('courseId') ?? '';
   const state = (searchParams.get('state') ?? '') as ClassState | '';
   const teacherId = searchParams.get('teacherId') ?? '';
+  const isCalendar = searchParams.get('view') === 'calendar';
+
+  const setView = (view: Key) =>
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (view === 'calendar') next.set('view', 'calendar');
+        else {
+          next.delete('view');
+          next.delete('mode');
+          next.delete('date');
+        }
+        next.delete('page');
+        return next;
+      },
+      { replace: true },
+    );
 
   const searchParam = searchParams.get('search') ?? '';
 
@@ -88,35 +108,61 @@ export default function ClassesPage() {
     { enabled: canReadCourses },
   );
 
-  const { data, isLoading } = useGetClasses({
-    page,
-    take,
-    search: searchParam || undefined,
-    campusId: campusId || undefined,
-    courseId: courseId || undefined,
-    state: state || undefined,
-    teacherId: teacherId || undefined,
-  });
+  const { data, isLoading } = useGetClasses(
+    {
+      page,
+      take,
+      search: searchParam || undefined,
+      campusId: campusId || undefined,
+      courseId: courseId || undefined,
+      state: state || undefined,
+      teacherId: teacherId || undefined,
+    },
+    !isCalendar,
+  );
 
   const classes = data?.data ?? EMPTY_LIST;
+  const selectedCourse = coursesData?.data?.find((c) => c.id === courseId);
   const total = data?.meta?.totalCount ?? 0;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
+      <Tabs
+        selectedKey={isCalendar ? 'calendar' : 'list'}
+        onSelectionChange={setView}
+      >
+        <Tabs.ListContainer className="w-fit">
+          <Tabs.List
+            aria-label={t('classes.calendar.viewLabel')}
+            className="w-fit"
+          >
+            <Tabs.Tab id="list" className="min-w-fit">
+              {t('classes.calendar.listView')}
+              <Tabs.Indicator />
+            </Tabs.Tab>
+            <Tabs.Tab id="calendar">
+              {t('classes.calendar.calendarView')}
+              <Tabs.Indicator />
+            </Tabs.Tab>
+          </Tabs.List>
+        </Tabs.ListContainer>
+      </Tabs>
       <Card>
         <Card.Header className="flex-col justify-between gap-3 md:flex-row md:items-end">
           <div className="flex flex-col flex-wrap gap-3 md:flex-row md:items-end">
-            <TextField
-              value={search}
-              onChange={setSearch}
-              aria-label="Search classes"
-            >
-              <Label>{t('common.search')}</Label>
-              <Input
-                className="ml-0.5 md:w-56"
-                placeholder={t('classes.searchPlaceholder')}
-              />
-            </TextField>
+            {!isCalendar && (
+              <TextField
+                value={search}
+                onChange={setSearch}
+                aria-label="Search classes"
+              >
+                <Label>{t('common.search')}</Label>
+                <Input
+                  className="ml-0.5 md:w-56"
+                  placeholder={t('classes.searchPlaceholder')}
+                />
+              </TextField>
+            )}
             {canReadCampuses && (
               <FilterSelect
                 label={t('classes.filters.campus')}
@@ -169,26 +215,44 @@ export default function ClassesPage() {
             )}
           </div>
 
-          <MyButton
-            className="self-end"
-            I={PermissionAction.Create}
-            a={SubjectName.Classes}
-            variant="primary"
-            onPress={() => navigate('/classes/create')}
-          >
-            <LuPlus className="size-4" />
-            {t('classes.createButton')}
-          </MyButton>
+          {!isCalendar && (
+            <MyButton
+              className="self-end"
+              I={PermissionAction.Create}
+              a={SubjectName.Classes}
+              variant="primary"
+              onPress={() => navigate('/classes/create')}
+            >
+              <LuPlus className="size-4" />
+              {t('classes.createButton')}
+            </MyButton>
+          )}
         </Card.Header>
 
         <Card.Content className="p-0">
-          <ClassesTable
-            data={classes}
-            isLoading={isLoading}
-            page={page}
-            take={take}
-            total={total}
-          />
+          {isCalendar ? (
+            <ClassCalendar
+              filters={{
+                campusId: campusId || undefined,
+                courseId: courseId || undefined,
+                state: state || undefined,
+                teacherId: teacherId || undefined,
+              }}
+              prefill={{
+                campusId: campusId || undefined,
+                courseId: courseId || undefined,
+                courseLabel: selectedCourse?.name,
+              }}
+            />
+          ) : (
+            <ClassesTable
+              data={classes}
+              isLoading={isLoading}
+              page={page}
+              take={take}
+              total={total}
+            />
+          )}
         </Card.Content>
       </Card>
     </div>

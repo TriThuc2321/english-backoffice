@@ -7,7 +7,7 @@ import {
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuEllipsisVertical, LuEye, LuPencil, LuTrash2 } from 'react-icons/lu';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import type { ClassItem } from '@/types/class';
 
@@ -171,6 +171,15 @@ export default function ClassesTable({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { mutate: deleteClass, isPending: isDeleting } = useDeleteClass();
+  const ability = useCan();
+  const canReadCourses = ability.can(
+    PermissionAction.Read,
+    SubjectName.Courses,
+  );
+  const canReadCampuses = ability.can(
+    PermissionAction.Read,
+    SubjectName.Campuses,
+  );
 
   const columns = useMemo(
     () => [
@@ -188,12 +197,31 @@ export default function ClassesTable({
       columnHelper.display({
         id: 'course',
         header: t('classes.table.course'),
-        cell: ({ row }) => row.original.course.name,
+        cell: ({ row }) =>
+          canReadCourses ? (
+            <Link
+              className="link-nav"
+              to={`/courses/${row.original.course.id}`}
+            >
+              {row.original.course.name}
+            </Link>
+          ) : (
+            row.original.course.name
+          ),
       }),
       columnHelper.display({
         id: 'campus',
         header: t('classes.table.campus'),
-        cell: ({ row }) => row.original.campus?.name ?? t('classes.online'),
+        cell: ({ row }) => {
+          const { campus } = row.original;
+          if (!campus) return t('classes.online');
+          if (!canReadCampuses) return campus.name;
+          return (
+            <Link className="link-nav" to={`/campuses/${campus.id}`}>
+              {campus.name}
+            </Link>
+          );
+        },
       }),
       columnHelper.display({
         id: 'schedule',
@@ -249,7 +277,7 @@ export default function ClassesTable({
         ),
       }),
     ],
-    [t, navigate, deleteClass],
+    [t, navigate, deleteClass, canReadCourses, canReadCampuses],
   );
 
   const table = useReactTable({

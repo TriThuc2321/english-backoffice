@@ -2,18 +2,31 @@ import { Avatar, Button, Dropdown, Label } from '@heroui/react';
 import { memo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuMenu, LuTrash2, LuUpload } from 'react-icons/lu';
+import { useLocation } from 'react-router';
 
+import { MENU_GROUPS } from '@/configs/menu';
 import { AVATAR_CONTENT_TYPES } from '@/constants/media';
 import { useGetProfile, useSetMyAvatar } from '@/hooks/apis/users';
 
 import SwitchLocale from './switchLocale';
 import ThemeSwitch from './switchTheme';
 
+const findMenuTitle = (pathname: string) => {
+  const segment = pathname.split('/').filter(Boolean)[0];
+  if (!segment) return null;
+  const item = MENU_GROUPS.flatMap((g) => g.items).find(
+    (i) => i.route === `/${segment}`,
+  );
+  return item?.title ?? null;
+};
+
 type HeaderProps = {
   onChangeOpenSidebar: () => void;
 };
 function Header({ onChangeOpenSidebar }: HeaderProps) {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const menuTitle = findMenuTitle(pathname);
   const inputRef = useRef<HTMLInputElement>(null);
   const { data } = useGetProfile();
   const { mutate: setAvatar, isPending: isSettingAvatar } = useSetMyAvatar();
@@ -35,7 +48,9 @@ function Header({ onChangeOpenSidebar }: HeaderProps) {
         >
           <LuMenu className="text-xl" />
         </Button>
-        <h5 className="font-bold">Welcome to My English</h5>
+        <h1 className="text-lg font-bold">
+          {menuTitle ? t(`sidebar.${menuTitle}`) : 'Welcome to My English'}
+        </h1>
       </div>
 
       <div className="flex items-center gap-2">

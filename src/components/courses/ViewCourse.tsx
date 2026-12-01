@@ -6,10 +6,12 @@ import { useNavigate } from 'react-router';
 import MyButton from '@/components/shared/Button';
 import DetailField, { InfoCard } from '@/components/shared/DetailField';
 import { getStatusLabel, statusColorMap } from '@/components/shared/status';
+import { Can } from '@/configs/casl/can.config';
 import { useGetCourseById } from '@/hooks/apis/courses';
 import { PermissionAction, SubjectName } from '@/types/auth';
 
 import AuditItem from '../shared/AuditItem';
+import CourseClasses from './CourseClasses';
 import { levelLabel } from './CourseForm';
 import CourseSkeleton from './Skeleton';
 
@@ -71,6 +73,10 @@ const ViewCourse = ({ id }: ViewCourseProps) => {
           {sessionValue(course.sessionMinutes)}
         </DetailField>
       </InfoCard>
+
+      <Can I={PermissionAction.Read} a={SubjectName.Classes}>
+        <CourseClasses courseId={course.id} />
+      </Can>
 
       <InfoCard title={t('common.audit')}>
         <DetailField label={t('common.createdBy')}>

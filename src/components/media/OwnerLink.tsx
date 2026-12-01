@@ -14,7 +14,7 @@ type OwnerLinkProps = {
 const OwnerLink = ({
   scope,
   ownerId,
-  className = 'text-accent break-all hover:underline',
+  className = 'link-nav break-all',
 }: OwnerLinkProps) => {
   if (!ownerId) return '-';
   const href = ownerHref(scope, ownerId);

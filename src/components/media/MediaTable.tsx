@@ -191,7 +191,7 @@ export default function MediaTable({
             <OwnerLink
               scope={scope}
               ownerId={ownerId}
-              className="text-accent block max-w-32 truncate text-sm hover:underline"
+              className="link-nav block max-w-32 truncate text-sm"
             />
           );
         },

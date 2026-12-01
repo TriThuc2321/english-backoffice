@@ -129,3 +129,26 @@
     display: none;
   }
 }
+
+/* Neutral link: the accent is brand red, which reads as an error on links. */
+@utility link-nav {
+  color: var(--foreground);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in oklab, var(--muted) 45%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+@utility link-action {
+  color: var(--muted);
+  font-weight: 500;
+  transition: color 150ms;
+
+  &:hover {
+    color: var(--foreground);
+  }
+}

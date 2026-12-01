@@ -54,7 +54,7 @@ const LevelForm = ({
               onBlur={field.onBlur}
               isInvalid={!!errors.code}
             >
-              <Label>{t('levels.form.code')}</Label>
+              <Label isRequired>{t('levels.form.code')}</Label>
               <Input ref={field.ref} placeholder={t('levels.form.code')} />
               <FieldError>{errors.code?.message}</FieldError>
             </TextField>
@@ -73,7 +73,7 @@ const LevelForm = ({
               onBlur={field.onBlur}
               isInvalid={!!errors.name}
             >
-              <Label>{t('levels.form.name')}</Label>
+              <Label isRequired>{t('levels.form.name')}</Label>
               <Input ref={field.ref} placeholder={t('levels.form.name')} />
               <FieldError>{errors.name?.message}</FieldError>
             </TextField>

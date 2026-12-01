@@ -9,6 +9,7 @@ import DetailField, { InfoCard } from '@/components/shared/DetailField';
 import { getStatusLabel, statusColorMap } from '@/components/shared/status';
 import { useGetClassById } from '@/hooks/apis/classes';
 import { PermissionAction, SubjectName } from '@/types/auth';
+import { Status } from '@/types/common';
 import { formatDateTime } from '@/utils/datetime';
 
 import AuditItem from '../shared/AuditItem';
@@ -28,6 +29,12 @@ const ViewClass = ({ id }: ViewClassProps) => {
   if (isLoading) return <ClassSkeleton />;
   if (!classItem) return null;
 
+  const statusChip = (
+    <Chip color={statusColorMap[classItem.status]} size="sm" variant="soft">
+      <Chip.Label>{getStatusLabel(t, classItem.status)}</Chip.Label>
+    </Chip>
+  );
+
   return (
     <div className="flex flex-col gap-4">
       <div className="bg-default-50/60 flex items-center gap-4 rounded-3xl border p-5">
@@ -42,17 +49,15 @@ const ViewClass = ({ id }: ViewClassProps) => {
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
           <ClassStateChip state={classItem.state} />
-          <Chip
-            color={statusColorMap[classItem.status]}
-            size="sm"
-            variant="soft"
-          >
-            <Chip.Label>{getStatusLabel(t, classItem.status)}</Chip.Label>
-          </Chip>
+          {classItem.status !== Status.ACTIVE && statusChip}
         </div>
       </div>
 
       <InfoCard title={t('classes.form.basicInfo')}>
+        <DetailField label={t('classes.form.state')}>
+          <ClassStateChip state={classItem.state} />
+        </DetailField>
+        <DetailField label={t('common.status')}>{statusChip}</DetailField>
         <DetailField label={t('classes.form.course')}>
           {classItem.course.name}
         </DetailField>

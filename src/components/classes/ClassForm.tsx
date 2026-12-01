@@ -5,8 +5,6 @@ import {
   Input,
   Label,
   ListBox,
-  Radio,
-  RadioGroup,
   Select,
   TextArea,
   TextField,
@@ -73,7 +71,7 @@ const CoursePicker = ({
 
   const options = (data?.data ?? []).map((c) => ({
     id: c.id,
-    label: `${c.code} - ${c.name}`,
+    label: c.name,
   }));
   const currentLabel =
     options.find((o) => o.id === value)?.label ?? pickedLabel ?? '';
@@ -96,7 +94,7 @@ const CoursePicker = ({
         setSearch(null);
       }}
     >
-      <Label>{t('classes.form.course')}</Label>
+      <Label isRequired>{t('classes.form.course')}</Label>
       <ComboBox.InputGroup>
         <Input placeholder={t('classes.form.courseSearch')} />
         <ComboBox.Trigger />
@@ -161,7 +159,7 @@ const ClassForm = ({
               onBlur={field.onBlur}
               isInvalid={!!errors.code}
             >
-              <Label>{t('classes.form.code')}</Label>
+              <Label isRequired>{t('classes.form.code')}</Label>
               <Input ref={field.ref} placeholder={t('classes.form.code')} />
               <FieldError>{errors.code?.message}</FieldError>
             </TextField>
@@ -180,7 +178,7 @@ const ClassForm = ({
               onBlur={field.onBlur}
               isInvalid={!!errors.name}
             >
-              <Label>{t('classes.form.name')}</Label>
+              <Label isRequired>{t('classes.form.name')}</Label>
               <Input ref={field.ref} placeholder={t('classes.form.name')} />
               <FieldError>{errors.name?.message}</FieldError>
             </TextField>
@@ -241,27 +239,36 @@ const ClassForm = ({
           name="deliveryMode"
           control={control}
           render={({ field }) => (
-            <RadioGroup
-              orientation="horizontal"
-              value={field.value}
-              onChange={(value) => {
-                field.onChange(value as DeliveryMode);
-                if (value === DeliveryMode.ONLINE)
+            <Select
+              fullWidth
+              selectedKey={field.value}
+              onSelectionChange={(key) => {
+                if (key == null) return;
+                field.onChange(key as DeliveryMode);
+                if (key === DeliveryMode.ONLINE)
                   setValue('campusId', '', { shouldDirty: true });
               }}
             >
-              <Label>{t('classes.form.deliveryMode')}</Label>
-              {Object.values(DeliveryMode).map((mode) => (
-                <Radio key={mode} value={mode}>
-                  <Radio.Control>
-                    <Radio.Indicator />
-                  </Radio.Control>
-                  <Radio.Content>
-                    <Label>{t(`classes.deliveryMode.${mode}`)}</Label>
-                  </Radio.Content>
-                </Radio>
-              ))}
-            </RadioGroup>
+              <Label isRequired>{t('classes.form.deliveryMode')}</Label>
+              <Select.Trigger>
+                <Select.Value />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover>
+                <ListBox>
+                  {Object.values(DeliveryMode).map((mode) => (
+                    <ListBox.Item
+                      key={mode}
+                      id={mode}
+                      textValue={t(`classes.deliveryMode.${mode}`)}
+                    >
+                      {t(`classes.deliveryMode.${mode}`)}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
+            </Select>
           )}
         />
 
@@ -276,12 +283,12 @@ const ClassForm = ({
             render={({ field }) => (
               <Select
                 fullWidth
-                placeholder={t('classes.form.campus')}
+                placeholder={t('classes.form.campusPlaceholder')}
                 selectedKey={field.value || null}
                 onSelectionChange={(key) => key != null && field.onChange(key)}
                 isInvalid={!!errors.campusId}
               >
-                <Label>{t('classes.form.campus')}</Label>
+                <Label isRequired>{t('classes.form.campus')}</Label>
                 <Select.Trigger>
                   <Select.Value />
                   <Select.Indicator />
@@ -314,6 +321,7 @@ const ClassForm = ({
           render={({ field }) => (
             <DateInput
               label={t('classes.form.startDate')}
+              isRequired
               value={field.value}
               onChange={field.onChange}
               isInvalid={!!errors.startDate}

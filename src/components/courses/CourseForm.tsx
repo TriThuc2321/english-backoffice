@@ -1,5 +1,6 @@
 import {
   Button,
+  Description,
   FieldError,
   Input,
   Label,
@@ -91,6 +92,8 @@ const LevelPicker = ({
       <FilterSelect
         className="w-full"
         label={t('courses.form.program')}
+        isRequired
+        placeholder={t('courses.form.programPlaceholder')}
         value={programId}
         options={(programs?.data ?? []).map((p) => ({
           id: p.id,
@@ -108,15 +111,19 @@ const LevelPicker = ({
           <Select
             fullWidth
             isDisabled={!programId}
+            placeholder={t('courses.form.levelPlaceholder')}
             selectedKey={field.value || null}
             onSelectionChange={(key) => key != null && field.onChange(key)}
             isInvalid={!!errors.levelId}
           >
-            <Label>{t('courses.form.level')}</Label>
+            <Label isRequired>{t('courses.form.level')}</Label>
             <Select.Trigger>
               <Select.Value />
               <Select.Indicator />
             </Select.Trigger>
+            {!programId && (
+              <Description>{t('courses.form.pickProgramFirst')}</Description>
+            )}
             <Select.Popover>
               <ListBox>
                 {(programId ? (levels?.data ?? []) : []).map((level) => (
@@ -160,7 +167,7 @@ const CourseForm = ({
       <Section title={t('courses.form.basicInfo')}>
         {lockedLevel ? (
           <TextField fullWidth isReadOnly value={levelLabel(lockedLevel)}>
-            <Label>{t('courses.form.level')}</Label>
+            <Label isRequired>{t('courses.form.level')}</Label>
             <Input />
           </TextField>
         ) : (
@@ -179,7 +186,7 @@ const CourseForm = ({
               onBlur={field.onBlur}
               isInvalid={!!errors.code}
             >
-              <Label>{t('courses.form.code')}</Label>
+              <Label isRequired>{t('courses.form.code')}</Label>
               <Input ref={field.ref} placeholder={t('courses.form.code')} />
               <FieldError>{errors.code?.message}</FieldError>
             </TextField>
@@ -198,7 +205,7 @@ const CourseForm = ({
               onBlur={field.onBlur}
               isInvalid={!!errors.name}
             >
-              <Label>{t('courses.form.name')}</Label>
+              <Label isRequired>{t('courses.form.name')}</Label>
               <Input ref={field.ref} placeholder={t('courses.form.name')} />
               <FieldError>{errors.name?.message}</FieldError>
             </TextField>

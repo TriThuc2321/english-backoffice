@@ -55,7 +55,7 @@ const ProgramForm = ({
               onBlur={field.onBlur}
               isInvalid={!!errors.code}
             >
-              <Label>{t('programs.form.code')}</Label>
+              <Label isRequired>{t('programs.form.code')}</Label>
               <Input ref={field.ref} placeholder={t('programs.form.code')} />
               <FieldError>{errors.code?.message}</FieldError>
             </TextField>
@@ -74,7 +74,7 @@ const ProgramForm = ({
               onBlur={field.onBlur}
               isInvalid={!!errors.name}
             >
-              <Label>{t('programs.form.name')}</Label>
+              <Label isRequired>{t('programs.form.name')}</Label>
               <Input ref={field.ref} placeholder={t('programs.form.name')} />
               <FieldError>{errors.name?.message}</FieldError>
             </TextField>

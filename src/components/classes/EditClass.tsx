@@ -73,9 +73,7 @@ const EditClass = ({ id }: EditClassProps) => {
     <ClassForm
       form={form}
       showState
-      courseLabel={
-        classItem ? `${classItem.course.code} - ${classItem.course.name}` : ''
-      }
+      courseLabel={classItem?.course.name ?? ''}
       onSubmit={onSubmit}
       isSubmitting={
         editClass.isPending ||

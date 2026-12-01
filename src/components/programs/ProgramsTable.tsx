@@ -174,6 +174,9 @@ export default function ProgramsTable({
       columnHelper.accessor('code', {
         enableSorting: false,
         header: t('programs.table.code'),
+        cell: (info) => (
+          <span className="font-mono text-sm">{info.getValue()}</span>
+        ),
       }),
       columnHelper.accessor('name', {
         enableSorting: false,
