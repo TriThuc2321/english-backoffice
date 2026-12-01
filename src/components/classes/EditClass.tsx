@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 
 import type { CreateEditClassFormData } from '@/schemas/class';
@@ -34,8 +34,12 @@ const EditClass = ({ id }: EditClassProps) => {
     defaultValues: emptyClassFormValues(),
   });
 
+  // Prefill once: refetches after a partial save must not wipe unsaved rows.
+  const prefilledId = useRef<string | null>(null);
   useEffect(() => {
-    if (classItem) form.reset(toClassFormValues(classItem));
+    if (!classItem || prefilledId.current === classItem.id) return;
+    prefilledId.current = classItem.id;
+    form.reset(toClassFormValues(classItem));
   }, [classItem, form]);
 
   const onSubmit = async (values: CreateEditClassFormData) => {
