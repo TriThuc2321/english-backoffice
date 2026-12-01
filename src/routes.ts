@@ -64,13 +64,6 @@ export default [
       route(':id/edit', './pages/students/edit.tsx'),
     ]),
 
-    ...prefix('teachers', [
-      index('./pages/teachers/list.tsx'),
-      route('create', './pages/teachers/create.tsx'),
-      route(':id', './pages/teachers/detail.tsx'),
-      route(':id/edit', './pages/teachers/edit.tsx'),
-    ]),
-
     ...prefix('tests', [
       index('./pages/tests/list.tsx'),
       route('create', './pages/tests/create.tsx'),

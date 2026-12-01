@@ -3,7 +3,6 @@ export { default as authApi } from './auth';
 export { default as passageApi } from './passage';
 export { default as roleApi } from './role';
 export { default as permissionApi } from './permission';
-export { default as teacherApi } from './teacher';
 export { default as studentApi } from './student';
 export { default as campusApi } from './campus';
 export { default as programApi } from './program';

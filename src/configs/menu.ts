@@ -12,7 +12,7 @@ import {
   LuRadius,
   LuUsers,
 } from 'react-icons/lu';
-import { PiChalkboardTeacher, PiStudent } from 'react-icons/pi';
+import { PiStudent } from 'react-icons/pi';
 
 import { SubjectName } from '@/types/auth';
 
@@ -112,18 +112,6 @@ export const MENU_GROUPS: IMenuGroup[] = [
         route: '/media',
         icon: LuImage,
         object: SubjectName.Media,
-      },
-    ],
-  },
-  {
-    label: 'sidebar.group.hr',
-    items: [
-      {
-        id: 2,
-        title: 'teachers',
-        route: '/teachers',
-        icon: PiChalkboardTeacher,
-        object: SubjectName.Teachers,
       },
     ],
   },
