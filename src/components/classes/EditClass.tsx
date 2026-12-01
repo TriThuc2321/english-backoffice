@@ -1,4 +1,6 @@
+import { toast } from '@heroui/react';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import type { CreateEditClassFormData } from '@/schemas/class';
@@ -24,11 +26,12 @@ type EditClassProps = {
 };
 
 const EditClass = ({ id }: EditClassProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: classItem, isLoading } = useGetClassById(id);
-  const editClass = useEditClass();
-  const replaceSchedules = useReplaceClassSchedules();
-  const replaceTeachers = useReplaceClassTeachers();
+  const editClass = useEditClass({ silentSuccess: true });
+  const replaceSchedules = useReplaceClassSchedules({ silentSuccess: true });
+  const replaceTeachers = useReplaceClassTeachers({ silentSuccess: true });
 
   const form = useCreateEditClassForm({
     defaultValues: emptyClassFormValues(),
@@ -56,6 +59,8 @@ const EditClass = ({ id }: EditClassProps) => {
         await replaceSchedules.mutateAsync({ id, schedules: steps.schedules });
       if (steps.teachers)
         await replaceTeachers.mutateAsync({ id, teachers: steps.teachers });
+      if (steps.patch || steps.schedules || steps.teachers)
+        toast.success(t('classes.toast.updateSuccess'));
       navigate(`/classes/${id}`);
     } catch (error) {
       console.error(error);

@@ -6,6 +6,7 @@ import { LuUserMinus } from 'react-icons/lu';
 import type { Enrollment, EnrollmentClosingState } from '@/types/enrollment';
 
 import DateInput from '@/components/shared/DateInput';
+import { NOTE_MAX_LENGTH } from '@/constants/common';
 import { useCloseEnrollment } from '@/hooks/apis/enrollments';
 import { todayLocal } from '@/utils/datetime';
 
@@ -41,7 +42,12 @@ const CloseForm = ({ enrollment, state, onClose }: CloseFormProps) => {
           value={endedAt}
           onChange={setEndedAt}
         />
-        <TextField fullWidth value={note} onChange={setNote}>
+        <TextField
+          fullWidth
+          value={note}
+          onChange={setNote}
+          maxLength={NOTE_MAX_LENGTH}
+        >
           <Label>{t('enrollments.form.note')}</Label>
           <TextArea rows={3} />
         </TextField>

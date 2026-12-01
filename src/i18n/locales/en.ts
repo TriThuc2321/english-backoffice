@@ -134,6 +134,7 @@ const en = {
       title: 'Class history',
       empty: 'This student has not been enrolled in any class yet',
       transferredTo: 'Transferred to',
+      error: 'Could not load the class history',
     },
     toast: {
       enrollSuccess: 'Student enrolled',

@@ -104,4 +104,36 @@ describe('EditClass', () => {
       schedules: [{ weekday: 2, startTime: '17:00', endTime: '19:30' }],
     });
   });
+
+  it('shows a single success toast after every step succeeds', async () => {
+    server.use(
+      http.get(`${API_URL}/classes/:id`, () => HttpResponse.json(classItem)),
+      http.get(`${API_URL}/campuses`, () => HttpResponse.json({ data: [] })),
+      http.get(`${API_URL}/courses`, () => HttpResponse.json({ data: [] })),
+      http.get(`${API_URL}/roles`, () => HttpResponse.json({ data: [] })),
+      http.patch(`${API_URL}/classes/:id`, () => HttpResponse.json(classItem)),
+      http.put(`${API_URL}/classes/:id/schedules`, () =>
+        HttpResponse.json({ schedules: [], warnings: [] }),
+      ),
+    );
+    vi.mocked(toast.success).mockClear();
+
+    renderWithProviders(
+      <MemoryRouter>
+        <EditClass id="cls1" />
+      </MemoryRouter>,
+    );
+
+    fireEvent.change(await screen.findByDisplayValue('Movers 3'), {
+      target: { value: 'Movers 3B' },
+    });
+    fireEvent.change(screen.getByDisplayValue('18:00'), {
+      target: { value: '17:00' },
+    });
+    fireEvent.click(screen.getByText('Save'));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 50));
+    expect(toast.success).toHaveBeenCalledTimes(1);
+  });
 });

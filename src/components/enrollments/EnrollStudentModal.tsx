@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { LuUserPlus } from 'react-icons/lu';
 
 import DateInput from '@/components/shared/DateInput';
+import { NOTE_MAX_LENGTH } from '@/constants/common';
 import { useDebounce } from '@/hooks';
 import { useEnrollStudent } from '@/hooks/apis/enrollments';
 import { useGetStudents } from '@/hooks/apis/students';
@@ -72,7 +73,12 @@ const EnrollStudentForm = ({ classId, onClose }: EnrollStudentFormProps) => {
           value={enrolledAt}
           onChange={setEnrolledAt}
         />
-        <TextField fullWidth value={note} onChange={setNote}>
+        <TextField
+          fullWidth
+          value={note}
+          onChange={setNote}
+          maxLength={NOTE_MAX_LENGTH}
+        >
           <Label>{t('enrollments.form.note')}</Label>
           <TextArea rows={3} />
         </TextField>

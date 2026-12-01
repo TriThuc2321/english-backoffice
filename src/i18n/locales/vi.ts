@@ -133,6 +133,7 @@ const vi = {
       title: 'Lịch sử lớp học',
       empty: 'Học viên chưa được ghi danh vào lớp nào',
       transferredTo: 'Chuyển đến',
+      error: 'Không thể tải lịch sử lớp học',
     },
     toast: {
       enrollSuccess: 'Đã ghi danh học viên',

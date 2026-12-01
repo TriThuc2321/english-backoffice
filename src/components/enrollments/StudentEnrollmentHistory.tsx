@@ -1,3 +1,4 @@
+import { Skeleton } from '@heroui/react';
 import { useTranslation } from 'react-i18next';
 
 import { useGetStudentEnrollments } from '@/hooks/apis/enrollments';
@@ -14,7 +15,22 @@ const StudentEnrollmentHistory = ({
   studentId,
 }: StudentEnrollmentHistoryProps) => {
   const { t } = useTranslation();
-  const { data } = useGetStudentEnrollments(studentId);
+  const { data, isLoading, isError } = useGetStudentEnrollments(studentId);
+
+  if (isLoading)
+    return (
+      <div className="flex flex-col gap-2 sm:col-span-full">
+        <Skeleton className="h-16 rounded-2xl" />
+        <Skeleton className="h-16 rounded-2xl" />
+      </div>
+    );
+
+  if (isError)
+    return (
+      <p className="text-danger text-sm sm:col-span-full">
+        {t('enrollments.history.error')}
+      </p>
+    );
 
   if (data.length === 0)
     return (

@@ -8,14 +8,16 @@ import { REACT_QUERY_KEYS } from '@/constants/reactQuery';
 import { classApi } from '@/services/apis';
 import { errorMessage, showWarnings } from '@/utils/apiFeedback';
 
-const useReplaceClassTeachers = () => {
+const useReplaceClassTeachers = ({
+  silentSuccess,
+}: { silentSuccess?: boolean } = {}) => {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
 
   return useMutation({
     mutationFn: classApi.replaceTeachers,
     onSuccess: (result, { id }) => {
-      toast.success(t('classes.toast.teachersSuccess'));
+      if (!silentSuccess) toast.success(t('classes.toast.teachersSuccess'));
       showWarnings(result.warnings ?? []);
       queryClient.invalidateQueries({
         queryKey: [REACT_QUERY_KEYS.CLASS.BY_ID, id],

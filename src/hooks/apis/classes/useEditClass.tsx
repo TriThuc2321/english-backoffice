@@ -8,14 +8,14 @@ import { REACT_QUERY_KEYS } from '@/constants/reactQuery';
 import { classApi } from '@/services/apis';
 import { errorMessage } from '@/utils/apiFeedback';
 
-const useEditClass = () => {
+const useEditClass = ({ silentSuccess }: { silentSuccess?: boolean } = {}) => {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
 
   return useMutation({
     mutationFn: classApi.edit,
     onSuccess: (_, payload) => {
-      toast.success(t('classes.toast.updateSuccess'));
+      if (!silentSuccess) toast.success(t('classes.toast.updateSuccess'));
       queryClient.invalidateQueries({
         queryKey: [REACT_QUERY_KEYS.CLASS.BY_ID, payload.id],
       });
