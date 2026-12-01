@@ -133,3 +133,12 @@ export type ApiError = Partial<{
   error: string;
   code: string;
 }>;
+
+export type DeleteResult = { deleted: number };
+
+export enum WarningCode {
+  CLASS_FULL = 'CLASS_FULL',
+  TEACHER_OVERLAP = 'TEACHER_OVERLAP',
+}
+
+export type ApiWarning = { code: WarningCode; message: string };

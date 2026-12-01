@@ -19,21 +19,17 @@ import { useTranslation } from 'react-i18next';
 
 import type { CreateEditStudentFormData } from '@/schemas/student';
 
+import NoAccessHint from '@/components/shared/NoAccessHint';
 import Section from '@/components/shared/Section';
-import { Gender } from '@/types/common';
-import { ParentRelationship, StudentSegment } from '@/types/student';
+import { getEditableStatusItems } from '@/components/shared/status';
+import { useCan } from '@/configs/casl/can.config';
+import { useGetCampuses } from '@/hooks/apis/campuses';
+import { PermissionAction, SubjectName } from '@/types/auth';
+import { Gender, type EditableStatus } from '@/types/common';
 
-const SEGMENT_ITEMS = Object.values(StudentSegment).map((v) => ({
-  label: v,
-  value: v,
-}));
+import GuardiansField from './GuardiansField';
 
-const PARENT_RELATIONSHIP_ITEMS = Object.values(ParentRelationship).map(
-  (v) => ({
-    label: v,
-    value: v,
-  }),
-);
+const NO_CAMPUS = 'none';
 
 type StudentFormProps = {
   form: UseFormReturn<CreateEditStudentFormData>;
@@ -41,6 +37,7 @@ type StudentFormProps = {
   isSubmitting?: boolean;
   onCancel?: () => void;
   isEdit?: boolean;
+  showStatus?: boolean;
 };
 
 const StudentForm = ({
@@ -49,6 +46,7 @@ const StudentForm = ({
   isSubmitting,
   onCancel,
   isEdit,
+  showStatus,
 }: StudentFormProps) => {
   const { t } = useTranslation();
 
@@ -58,22 +56,27 @@ const StudentForm = ({
     { label: t('cmsUsers.form.genderOther'), value: Gender.OTHER },
   ];
 
+  const statusItems = getEditableStatusItems(t);
+  const canReadCampuses = useCan().can(
+    PermissionAction.Read,
+    SubjectName.Campuses,
+  );
+  const { data: campuses } = useGetCampuses(
+    { take: 1000 },
+    { enabled: canReadCampuses },
+  );
+
   const {
     control,
     handleSubmit,
-    watch,
     formState: { errors },
   } = form;
-
-  const segment = watch('segment');
-  const isKidSegment =
-    segment === StudentSegment.KIDS || segment === StudentSegment.TEENS;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
       <Section title={t('students.form.basicInfo')}>
         <Controller
-          name="studentCode"
+          name="code"
           control={control}
           render={({ field }) => (
             <TextField
@@ -82,15 +85,12 @@ const StudentForm = ({
               value={field.value ?? ''}
               onChange={field.onChange}
               onBlur={field.onBlur}
-              isInvalid={!!errors.studentCode}
+              isInvalid={!!errors.code}
               isDisabled={isEdit}
             >
-              <Label>{t('students.form.studentCode')}</Label>
-              <Input
-                ref={field.ref}
-                placeholder={t('students.form.studentCodePlaceholder')}
-              />
-              <FieldError>{errors.studentCode?.message}</FieldError>
+              <Label>{t('students.form.code')}</Label>
+              <Input ref={field.ref} placeholder={t('students.codeAuto')} />
+              <FieldError>{errors.code?.message}</FieldError>
             </TextField>
           )}
         />
@@ -137,63 +137,96 @@ const StudentForm = ({
           )}
         />
 
-        <Controller
-          name="segment"
-          control={control}
-          render={({ field }) => (
-            <Select
-              placeholder={t('students.form.segment')}
-              fullWidth
-              selectedKey={field.value}
-              onSelectionChange={(key) => {
-                if (key == null) return;
-                field.onChange(key as StudentSegment);
-              }}
-              isInvalid={!!errors.segment}
-            >
-              <Label>{t('students.form.segment')}</Label>
-              <Select.Trigger>
-                <Select.Value />
-                <Select.Indicator />
-              </Select.Trigger>
-              <Select.Popover>
-                <ListBox>
-                  {SEGMENT_ITEMS.map((item) => (
+        {!canReadCampuses && (
+          <NoAccessHint
+            label={t('students.form.homeCampus')}
+            message="campuses"
+          />
+        )}
+
+        {canReadCampuses && (
+          <Controller
+            name="homeCampusId"
+            control={control}
+            render={({ field }) => (
+              <Select
+                placeholder={t('students.form.homeCampus')}
+                fullWidth
+                selectedKey={field.value || null}
+                onSelectionChange={(key) =>
+                  field.onChange(key == null || key === NO_CAMPUS ? '' : key)
+                }
+              >
+                <Label>{t('students.form.homeCampus')}</Label>
+                <Select.Trigger>
+                  <Select.Value />
+                  <Select.Indicator />
+                </Select.Trigger>
+                <Select.Popover>
+                  <ListBox>
                     <ListBox.Item
-                      key={item.value}
-                      id={item.value}
-                      textValue={item.label}
+                      id={NO_CAMPUS}
+                      textValue={t('students.form.noHomeCampus')}
                     >
-                      {item.label}
+                      {t('students.form.noHomeCampus')}
                       <ListBox.ItemIndicator />
                     </ListBox.Item>
-                  ))}
-                </ListBox>
-              </Select.Popover>
-              <FieldError>{errors.segment?.message}</FieldError>
-            </Select>
-          )}
-        />
+                    {(campuses?.data ?? []).map((campus) => (
+                      <ListBox.Item
+                        key={campus.id}
+                        id={campus.id}
+                        textValue={campus.name}
+                      >
+                        {campus.name}
+                        <ListBox.ItemIndicator />
+                      </ListBox.Item>
+                    ))}
+                  </ListBox>
+                </Select.Popover>
+              </Select>
+            )}
+          />
+        )}
 
-        <Controller
-          name="entryLevelCode"
-          control={control}
-          render={({ field }) => (
-            <TextField
-              fullWidth
-              name={field.name}
-              value={field.value ?? ''}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-            >
-              <Label>{t('students.form.entryLevelCode')}</Label>
-              <Input
-                ref={field.ref}
-                placeholder={t('students.form.entryLevelCodePlaceholder')}
-              />
-            </TextField>
-          )}
-        />
+        {showStatus && (
+          <Controller
+            name="status"
+            control={control}
+            render={({ field }) => (
+              <Select
+                placeholder={t('students.form.status')}
+                fullWidth
+                selectedKey={field.value ?? null}
+                onSelectionChange={(key) => {
+                  if (key == null) return;
+                  field.onChange(key as EditableStatus);
+                }}
+                isInvalid={!!errors.status}
+              >
+                <Label>{t('students.form.status')}</Label>
+                <Select.Trigger>
+                  <Select.Value />
+                  <Select.Indicator />
+                </Select.Trigger>
+                <Select.Popover>
+                  <ListBox>
+                    {statusItems.map((item) => (
+                      <ListBox.Item
+                        key={item.value}
+                        id={item.value}
+                        textValue={item.label}
+                      >
+                        {item.label}
+                        <ListBox.ItemIndicator />
+                      </ListBox.Item>
+                    ))}
+                  </ListBox>
+                </Select.Popover>
+                <FieldError>{errors.status?.message}</FieldError>
+              </Select>
+            )}
+          />
+        )}
       </Section>
 
       <Section title={t('students.form.contactInfo')}>
@@ -238,7 +271,7 @@ const StudentForm = ({
         />
 
         <Controller
-          name="dob"
+          name="dateOfBirth"
           control={control}
           render={({ field }) => (
             <DatePicker
@@ -249,7 +282,7 @@ const StudentForm = ({
                 field.onChange(date?.toString() ?? '')
               }
             >
-              <Label>{t('students.form.dob')}</Label>
+              <Label>{t('students.form.dateOfBirth')}</Label>
               <DateField.Group fullWidth ref={field.ref}>
                 <DateField.Input>
                   {(seg) => <DateField.Segment segment={seg} />}
@@ -349,111 +382,7 @@ const StudentForm = ({
         />
       </Section>
 
-      {isKidSegment && (
-        <Section title={t('students.form.parentInfo')}>
-          <Controller
-            name="parentName"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                fullWidth
-                name={field.name}
-                value={field.value ?? ''}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                isInvalid={!!errors.parentName}
-              >
-                <Label>{t('students.form.parentName')}</Label>
-                <Input
-                  ref={field.ref}
-                  placeholder={t('students.form.parentName')}
-                />
-                <FieldError>{errors.parentName?.message}</FieldError>
-              </TextField>
-            )}
-          />
-
-          <Controller
-            name="parentPhone"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                fullWidth
-                name={field.name}
-                value={field.value ?? ''}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                isInvalid={!!errors.parentPhone}
-              >
-                <Label>{t('students.form.parentPhone')}</Label>
-                <Input
-                  ref={field.ref}
-                  placeholder={t('students.form.parentPhone')}
-                />
-                <FieldError>{errors.parentPhone?.message}</FieldError>
-              </TextField>
-            )}
-          />
-
-          <Controller
-            name="parentEmail"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                fullWidth
-                name={field.name}
-                value={field.value ?? ''}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                isInvalid={!!errors.parentEmail}
-              >
-                <Label>{t('students.form.parentEmail')}</Label>
-                <Input
-                  ref={field.ref}
-                  placeholder={t('students.form.parentEmail')}
-                  type="email"
-                />
-                <FieldError>{errors.parentEmail?.message}</FieldError>
-              </TextField>
-            )}
-          />
-
-          <Controller
-            name="parentRelationship"
-            control={control}
-            render={({ field }) => (
-              <Select
-                placeholder={t('students.form.parentRelationship')}
-                fullWidth
-                selectedKey={field.value ?? null}
-                onSelectionChange={(key) => {
-                  field.onChange(key ?? null);
-                }}
-              >
-                <Label>{t('students.form.parentRelationship')}</Label>
-                <Select.Trigger>
-                  <Select.Value />
-                  <Select.Indicator />
-                </Select.Trigger>
-                <Select.Popover>
-                  <ListBox>
-                    {PARENT_RELATIONSHIP_ITEMS.map((item) => (
-                      <ListBox.Item
-                        key={item.value}
-                        id={item.value}
-                        textValue={item.label}
-                      >
-                        {item.label}
-                        <ListBox.ItemIndicator />
-                      </ListBox.Item>
-                    ))}
-                  </ListBox>
-                </Select.Popover>
-              </Select>
-            )}
-          />
-        </Section>
-      )}
+      <GuardiansField form={form} />
 
       <div className="flex justify-end gap-2 pt-1">
         {onCancel && (

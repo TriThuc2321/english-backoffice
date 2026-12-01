@@ -39,7 +39,6 @@ const ViewProgram = ({ id }: ViewProgramProps) => {
           </p>
           <p className="text-default-400 font-mono text-xs">{program.code}</p>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-2"></div>
       </div>
 
       <InfoCard title={t('common.basicInfo')}>
@@ -49,8 +48,11 @@ const ViewProgram = ({ id }: ViewProgramProps) => {
         <DetailField label={t('programs.form.name')}>
           {program.name ?? ''}
         </DetailField>
+        <DetailField label={t('programs.form.sortOrder')}>
+          {program.sortOrder}
+        </DetailField>
         <DetailField label={t('programs.form.description')} span="full">
-          {program.description ?? ''}
+          {program.description || '-'}
         </DetailField>
       </InfoCard>
 

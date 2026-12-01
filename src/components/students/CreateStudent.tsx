@@ -4,9 +4,9 @@ import type { CreateEditStudentFormData } from '@/schemas/student';
 
 import { useCreateStudent } from '@/hooks/apis/students';
 import useCreateEditStudentForm from '@/hooks/forms/useCreateEditStudent';
-import { StudentSegment, StudentStatus } from '@/types/student';
 
 import StudentForm from './StudentForm';
+import { toStudentPayload } from './toStudentPayload';
 
 const CreateStudent = () => {
   const navigate = useNavigate();
@@ -15,38 +15,22 @@ const CreateStudent = () => {
 
   const form = useCreateEditStudentForm({
     defaultValues: {
-      studentCode: '',
+      code: '',
       firstName: '',
       lastName: '',
-      segment: StudentSegment.KIDS,
-      status: StudentStatus.ACTIVE,
-      dob: '',
+      dateOfBirth: '',
       gender: null,
       phone: '',
       email: '',
-      entryLevelCode: '',
+      homeCampusId: '',
       note: '',
-      parentName: '',
-      parentPhone: '',
-      parentEmail: '',
-      parentRelationship: null,
+      guardians: [],
     },
   });
 
   const onSubmit = async (payload: CreateEditStudentFormData) => {
     try {
-      await createStudent({
-        ...payload,
-        studentCode: payload.studentCode || undefined,
-        dob: payload.dob || undefined,
-        phone: payload.phone || undefined,
-        email: payload.email || undefined,
-        entryLevelCode: payload.entryLevelCode || undefined,
-        parentName: payload.parentName || undefined,
-        parentPhone: payload.parentPhone || undefined,
-        parentEmail: payload.parentEmail || undefined,
-        note: payload.note || undefined,
-      });
+      await createStudent(toStudentPayload(payload));
       navigate('/students');
     } catch (error) {
       console.error(error);

@@ -1,3 +1,4 @@
+import { I18nProvider } from '@heroui/react';
 import {
   createContext,
   useCallback,
@@ -39,7 +40,10 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   return (
     <LocaleContext value={{ locale, setLocale, toggleLocale }}>
-      {children}
+      {/* en-GB keeps date fields in DD/MM/YYYY like the rest of the app. */}
+      <I18nProvider locale={locale === 'vi' ? 'vi-VN' : 'en-GB'}>
+        {children}
+      </I18nProvider>
     </LocaleContext>
   );
 }

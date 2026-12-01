@@ -5,14 +5,16 @@ import {
   LuBookMarked,
   LuBookOpen,
   LuBuilding2,
+  LuCalendarDays,
   LuChartColumn,
   LuClipboardCheck,
   LuImage,
+  LuLibrary,
   LuLayoutDashboard,
   LuRadius,
   LuUsers,
 } from 'react-icons/lu';
-import { PiChalkboardTeacher, PiStudent } from 'react-icons/pi';
+import { PiStudent } from 'react-icons/pi';
 
 import { SubjectName } from '@/types/auth';
 
@@ -73,6 +75,20 @@ export const MENU_GROUPS: IMenuGroup[] = [
         icon: LuBookMarked,
         object: SubjectName.Programs,
       },
+      {
+        id: 20,
+        title: 'courses',
+        route: '/courses',
+        icon: LuLibrary,
+        object: SubjectName.Courses,
+      },
+      {
+        id: 21,
+        title: 'classes',
+        route: '/classes',
+        icon: LuCalendarDays,
+        object: SubjectName.Classes,
+      },
     ],
   },
   {
@@ -112,18 +128,6 @@ export const MENU_GROUPS: IMenuGroup[] = [
         route: '/media',
         icon: LuImage,
         object: SubjectName.Media,
-      },
-    ],
-  },
-  {
-    label: 'sidebar.group.hr',
-    items: [
-      {
-        id: 2,
-        title: 'teachers',
-        route: '/teachers',
-        icon: PiChalkboardTeacher,
-        object: SubjectName.Teachers,
       },
     ],
   },

@@ -174,10 +174,17 @@ export default function ProgramsTable({
       columnHelper.accessor('code', {
         enableSorting: false,
         header: t('programs.table.code'),
+        cell: (info) => (
+          <span className="font-mono text-sm">{info.getValue()}</span>
+        ),
       }),
       columnHelper.accessor('name', {
         enableSorting: false,
         header: t('programs.table.name'),
+      }),
+      columnHelper.accessor('sortOrder', {
+        enableSorting: false,
+        header: t('programs.table.sortOrder'),
       }),
       columnHelper.accessor('description', {
         enableSorting: false,

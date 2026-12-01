@@ -38,7 +38,7 @@ export default function AuditItem({ user, dateTime }: AuditItemProps) {
       <div className="flex flex-col">
         <p className="text-left text-sm">{displayName}</p>
         <p className="text-left text-xs">
-          {formatDateTime(dateTime, 'MM/DD/YYYY HH:mm')}
+          {formatDateTime(dateTime, 'DD/MM/YYYY HH:mm')}
         </p>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import * as yup from 'yup';
 
-import { LevelStatus } from '@/types/level';
+import { Status, type EditableStatus } from '@/types/common';
 
 import { VALIDATION_MESSAGE } from './message';
 
@@ -11,12 +11,23 @@ export const createEditLevelSchema = yup.object().shape({
     .max(50)
     .matches(/^[A-Z0-9_]+$/, 'Code must be uppercase letters, digits or "_"'),
   name: yup.string().required(VALIDATION_MESSAGE.REQUIRED).max(255),
-  displayOrder: yup.number().integer().min(0).optional(),
-  ageMin: yup.number().integer().min(0).nullable().optional(),
-  ageMax: yup.number().integer().min(0).nullable().optional(),
+  sortOrder: yup.number().integer().min(0).optional(),
+  minAge: yup.number().integer().min(0).max(99).nullable().optional(),
+  maxAge: yup
+    .number()
+    .integer()
+    .min(0)
+    .max(99)
+    .nullable()
+    .optional()
+    .when('minAge', ([minAge], schema) =>
+      minAge != null
+        ? schema.min(minAge, 'Must be greater than or equal to the min age')
+        : schema,
+    ),
   status: yup
-    .mixed<LevelStatus>()
-    .oneOf(Object.values(LevelStatus).filter((v) => v !== LevelStatus.DELETED))
+    .mixed<EditableStatus>()
+    .oneOf([Status.ACTIVE, Status.INACTIVE])
     .optional(),
 });
 

@@ -41,7 +41,7 @@ test('manage all shows every menu and the create button', async ({
   await page.goto('/users');
 
   await expect(page.getByText('user1@myenglish.vn')).toBeVisible();
-  for (const name of ['Users', 'Roles', 'Students', 'Teachers', 'Tests']) {
+  for (const name of ['Users', 'Roles', 'Students', 'Tests']) {
     await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
   }
   await expect(page.getByRole('button', { name: 'Create User' })).toBeVisible();

@@ -1,6 +1,6 @@
 import type { Key } from '@heroui/react';
 
-import { Label, ListBox, Select } from '@heroui/react';
+import { Description, Label, ListBox, Select } from '@heroui/react';
 
 type FilterSelectProps = {
   label: string;
@@ -8,6 +8,9 @@ type FilterSelectProps = {
   options: { id: string; label: string }[];
   onChange: (value: string) => void;
   isDisabled?: boolean;
+  isRequired?: boolean;
+  placeholder?: string;
+  description?: string;
   className?: string;
 };
 
@@ -17,21 +20,26 @@ const FilterSelect = ({
   options,
   onChange,
   isDisabled,
+  isRequired,
+  placeholder,
+  description,
   className = 'md:w-44',
 }: FilterSelectProps) => (
   <Select
     className={className}
     isDisabled={isDisabled}
-    selectedKey={value}
+    placeholder={placeholder}
+    selectedKey={value || null}
     onSelectionChange={(key: Key | null) =>
       key != null && onChange(String(key))
     }
   >
-    <Label>{label}</Label>
+    <Label isRequired={isRequired}>{label}</Label>
     <Select.Trigger>
       <Select.Value />
       <Select.Indicator />
     </Select.Trigger>
+    {description && <Description>{description}</Description>}
     <Select.Popover>
       <ListBox>
         {options.map((option) => (

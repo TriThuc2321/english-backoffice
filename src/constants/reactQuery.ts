@@ -41,10 +41,6 @@ export const REACT_QUERY_KEYS = {
   PERMISSION: {
     LIST: 'permission.list',
   },
-  TEACHER: {
-    LIST: 'teacher.list',
-    BY_ID: 'teacher.byId',
-  },
   STUDENT: {
     LIST: 'student.list',
     BY_ID: 'student.byId',
@@ -60,6 +56,18 @@ export const REACT_QUERY_KEYS = {
   LEVEL: {
     LIST: 'level.list',
     BY_ID: 'level.byId',
+  },
+  COURSE: {
+    LIST: 'course.list',
+    BY_ID: 'course.byId',
+  },
+  CLASS: {
+    LIST: 'class.list',
+    BY_ID: 'class.byId',
+  },
+  ENROLLMENT: {
+    BY_CLASS: 'enrollment.byClass',
+    BY_STUDENT: 'enrollment.byStudent',
   },
   GRADING: {
     QUEUE: 'grading.queue',
