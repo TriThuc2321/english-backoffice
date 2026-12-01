@@ -179,6 +179,10 @@ export default function ProgramsTable({
         enableSorting: false,
         header: t('programs.table.name'),
       }),
+      columnHelper.accessor('sortOrder', {
+        enableSorting: false,
+        header: t('programs.table.sortOrder'),
+      }),
       columnHelper.accessor('description', {
         enableSorting: false,
         header: t('programs.table.description'),

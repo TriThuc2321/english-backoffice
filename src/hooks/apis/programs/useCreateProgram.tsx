@@ -2,8 +2,11 @@ import { toast } from '@heroui/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
+import type { ApiError } from '@/types/common';
+
 import { REACT_QUERY_KEYS } from '@/constants/reactQuery';
 import { programApi } from '@/services/apis';
+import { errorMessage } from '@/utils/apiFeedback';
 
 const useCreateProgram = () => {
   const queryClient = useQueryClient();
@@ -19,7 +22,10 @@ const useCreateProgram = () => {
     },
     onError: (err) => {
       toast.danger(t('programs.toast.createError'), {
-        description: err.message,
+        description: errorMessage(
+          err as ApiError,
+          'programs.toast.createError',
+        ),
       });
     },
   });

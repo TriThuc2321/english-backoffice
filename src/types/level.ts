@@ -1,20 +1,4 @@
-import type { Audit, Params, Response } from './common';
-
-export enum LevelStatus {
-  ACTIVE = 'ACTIVE',
-  INACTIVE = 'INACTIVE',
-  DELETED = 'DELETED',
-}
-
-export type LevelSummary = {
-  id: string;
-  code: string;
-  name: string;
-  displayOrder: number;
-  ageMin?: number | null;
-  ageMax?: number | null;
-  status: LevelStatus;
-};
+import type { Audit, EditableStatus, Params, Response, Status } from './common';
 
 export type LevelProgram = {
   id: string;
@@ -24,21 +8,21 @@ export type LevelProgram = {
 
 export type Level = {
   id: string;
-  programId: string;
-  program: LevelProgram;
   code: string;
   name: string;
-  displayOrder: number;
-  ageMin?: number | null;
-  ageMax?: number | null;
-  status: LevelStatus;
+  programId: string;
+  minAge: number | null;
+  maxAge: number | null;
+  sortOrder: number;
+  status: Status;
+  program: LevelProgram;
   auditMetadata?: Audit;
 };
 
 export type GetLevelsParams = Params &
   Partial<{
     programId: string;
-    status: LevelStatus;
+    status: EditableStatus;
   }>;
 
 export type GetLevelsResponse = Response<Level[]>;
@@ -47,12 +31,14 @@ export type CreateLevelPayload = {
   programId: string;
   code: string;
   name: string;
-  displayOrder?: number;
-  ageMin?: number;
-  ageMax?: number;
-  status?: LevelStatus;
+  minAge?: number | null;
+  maxAge?: number | null;
+  sortOrder?: number;
 };
 
-export type EditLevelPayload = Partial<CreateLevelPayload> & {
+export type EditLevelPayload = Partial<
+  Omit<CreateLevelPayload, 'programId'>
+> & {
   id: string;
+  status?: EditableStatus;
 };

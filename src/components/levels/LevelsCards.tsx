@@ -1,9 +1,10 @@
 import { Button, Dropdown, Skeleton } from '@heroui/react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuEllipsisVertical, LuPencil, LuTrash2 } from 'react-icons/lu';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
-import type { LevelSummary } from '@/types/level';
+import type { Level } from '@/types/level';
 
 import MyButton from '@/components/shared/Button';
 import { useCan } from '@/configs/casl/can.config';
@@ -12,7 +13,7 @@ import { useDeleteLevel } from '@/hooks/apis/levels';
 import { PermissionAction, SubjectName } from '@/types/auth';
 
 interface LevelCardProps {
-  level: LevelSummary;
+  level: Level;
   programId: string;
   deleteLevel: (ids: string[]) => void;
   isDeleting: boolean;
@@ -42,14 +43,20 @@ function LevelCard({
 
         <div className="text-default-500 mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs">
           <span>
-            {t('levels.table.displayOrder')}: {level.displayOrder}
+            {t('levels.table.sortOrder')}: {level.sortOrder}
           </span>
-          {(level.ageMin != null || level.ageMax != null) && (
+          {(level.minAge != null || level.maxAge != null) && (
             <span>
-              {t('levels.table.ageMin')}: {level.ageMin ?? '-'} —{' '}
-              {t('levels.table.ageMax')}: {level.ageMax ?? '-'}
+              {t('levels.table.ages')}: {level.minAge ?? '-'}–
+              {level.maxAge ?? '-'}
             </span>
           )}
+          <Link
+            to={`/courses?levelId=${level.id}`}
+            className="text-primary hover:underline"
+          >
+            {t('levels.coursesLink')}
+          </Link>
         </div>
       </div>
 
@@ -139,7 +146,7 @@ function LevelCard({
 }
 
 interface LevelsCardsProps {
-  data: LevelSummary[];
+  data: Level[];
   isLoading?: boolean;
   programId: string;
 }
@@ -151,6 +158,10 @@ export default function LevelsCards({
 }: LevelsCardsProps) {
   const { t } = useTranslation();
   const { mutate: deleteLevel, isPending: isDeleting } = useDeleteLevel();
+  const sorted = useMemo(
+    () => [...data].sort((a, b) => a.sortOrder - b.sortOrder),
+    [data],
+  );
 
   if (isLoading) {
     return (
@@ -172,7 +183,7 @@ export default function LevelsCards({
 
   return (
     <div className="flex flex-col gap-2">
-      {data.map((level) => (
+      {sorted.map((level) => (
         <LevelCard
           key={level.id}
           level={level}

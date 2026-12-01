@@ -49,6 +49,9 @@ const ViewProgram = ({ id }: ViewProgramProps) => {
         <DetailField label={t('programs.form.name')}>
           {program.name ?? ''}
         </DetailField>
+        <DetailField label={t('programs.form.sortOrder')}>
+          {program.sortOrder}
+        </DetailField>
         <DetailField label={t('programs.form.description')} span="full">
           {program.description ?? ''}
         </DetailField>

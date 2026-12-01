@@ -4,7 +4,6 @@ import type { CreateEditProgramFormData } from '@/schemas/program';
 
 import { useCreateProgram } from '@/hooks/apis/programs';
 import useCreateEditProgramForm from '@/hooks/forms/useCreateEditProgram';
-import { ProgramStatus } from '@/types/program';
 
 import ProgramForm from './ProgramForm';
 
@@ -18,15 +17,17 @@ const CreateProgram = () => {
       code: '',
       name: '',
       description: '',
-      status: ProgramStatus.ACTIVE,
+      sortOrder: 0,
     },
   });
 
   const onSubmit = async (payload: CreateEditProgramFormData) => {
     try {
       await createProgram({
-        ...payload,
-        description: payload.description || undefined,
+        code: payload.code,
+        name: payload.name,
+        description: payload.description || null,
+        sortOrder: payload.sortOrder,
       });
       navigate('/programs');
     } catch (error) {
