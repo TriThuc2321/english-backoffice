@@ -40,8 +40,12 @@ const ClassRoster = ({ classItem }: ClassRosterProps) => {
   const { t } = useTranslation();
   const ability = useCan();
   const canUpdate = ability.can(PermissionAction.Update, SubjectName.Classes);
+  const isClosed =
+    classItem.state === ClassState.FINISHED ||
+    classItem.state === ClassState.CANCELLED;
+  // Finishing a class closes every enrollment, so ACTIVE would show an empty roster.
   const [stateFilter, setStateFilter] = useState<string>(
-    EnrollmentState.ACTIVE,
+    isClosed ? ALL : EnrollmentState.ACTIVE,
   );
   const [isEnrollOpen, setIsEnrollOpen] = useState(false);
   const [transferTarget, setTransferTarget] = useState<Enrollment | null>(null);
@@ -51,10 +55,6 @@ const ClassRoster = ({ classItem }: ClassRosterProps) => {
     classItem.id,
     stateFilter === ALL ? undefined : (stateFilter as EnrollmentState),
   );
-
-  const isClosed =
-    classItem.state === ClassState.FINISHED ||
-    classItem.state === ClassState.CANCELLED;
 
   const columns = useMemo(
     () => [
@@ -174,7 +174,7 @@ const ClassRoster = ({ classItem }: ClassRosterProps) => {
             })),
           ]}
         />
-        <Can I={PermissionAction.Update} a={SubjectName.Classes}>
+        <Can I={PermissionAction.Create} a={SubjectName.Classes}>
           {isClosed ? (
             <Tooltip delay={0}>
               <Tooltip.Trigger>

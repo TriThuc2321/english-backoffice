@@ -48,23 +48,37 @@ const enrollment = (id: string, state: EnrollmentState, first: string) => ({
 });
 
 const permissions = [
+  { action: PermissionAction.Create, subject: SubjectName.Classes },
   { action: PermissionAction.Update, subject: SubjectName.Classes },
 ];
 
-const renderRoster = (item: ClassItem, withPermission: boolean) => {
+const renderRoster = (
+  item: ClassItem,
+  withPermission: boolean | typeof permissions = true,
+) => {
   server.use(
-    http.get(`${API_URL}/classes/c1/enrollments`, () =>
-      HttpResponse.json([
-        enrollment('e1', EnrollmentState.ACTIVE, 'Lan'),
-        enrollment('e2', EnrollmentState.DROPPED, 'Minh'),
-      ]),
-    ),
+    http.get(`${API_URL}/classes/c1/enrollments`, ({ request }) => {
+      const state = new URL(request.url).searchParams.get('state');
+      return HttpResponse.json(
+        [
+          enrollment('e1', EnrollmentState.ACTIVE, 'Lan'),
+          enrollment('e2', EnrollmentState.DROPPED, 'Minh'),
+        ].filter((e) => !state || e.state === state),
+      );
+    }),
   );
   return renderWithProviders(
     <MemoryRouter>
       <ClassRoster classItem={item} />
     </MemoryRouter>,
-    { permissions: withPermission ? permissions : [] },
+    {
+      permissions:
+        withPermission === true
+          ? permissions
+          : withPermission === false
+            ? []
+            : withPermission,
+    },
   );
 };
 
@@ -72,7 +86,7 @@ describe('ClassRoster', () => {
   it('offers row actions only on the active enrollment', async () => {
     renderRoster(classItem, true);
 
-    await screen.findByText('Minh');
+    await screen.findByText('Lan');
     expect(screen.getAllByRole('button', { name: 'Transfer' })).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: 'Drop' })).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: 'Complete' })).toHaveLength(1);
@@ -81,10 +95,35 @@ describe('ClassRoster', () => {
     ).toBeEnabled();
   });
 
-  it('hides actions and the enroll button without the update permission', async () => {
+  it('shows enroll with create but keeps row actions behind update', async () => {
+    renderRoster(classItem, [permissions[0]]);
+
+    await screen.findByText('Lan');
+    expect(
+      screen.getByRole('button', { name: 'Enroll student' }),
+    ).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Transfer' })).toBeNull();
+  });
+
+  it('hides enroll with only the update permission', async () => {
+    renderRoster(classItem, [permissions[1]]);
+
+    await screen.findByText('Lan');
+    expect(screen.queryByRole('button', { name: 'Enroll student' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Transfer' })).toHaveLength(1);
+  });
+
+  it('lists every enrollment by default for a finished class', async () => {
+    renderRoster({ ...classItem, state: ClassState.FINISHED }, true);
+
+    expect(await screen.findByText('Minh')).toBeTruthy();
+    expect(screen.getByText('Lan')).toBeTruthy();
+  });
+
+  it('hides actions and the enroll button without permissions', async () => {
     renderRoster(classItem, false);
 
-    await screen.findByText('Minh');
+    await screen.findByText('Lan');
     expect(screen.queryByRole('button', { name: 'Transfer' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Drop' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Enroll student' })).toBeNull();
@@ -93,7 +132,7 @@ describe('ClassRoster', () => {
   it('disables enrolling into a finished class', async () => {
     renderRoster({ ...classItem, state: ClassState.FINISHED }, true);
 
-    await screen.findByText('Minh');
+    await screen.findByText('Lan');
     const buttons = screen
       .getAllByRole('button', { name: 'Enroll student' })
       .filter((el) => el.tagName === 'BUTTON');
