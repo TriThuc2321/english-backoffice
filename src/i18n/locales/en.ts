@@ -416,6 +416,7 @@ const en = {
       firstName: 'First Name',
       lastName: 'Last Name',
       homeCampus: 'Home campus',
+      noHomeCampus: 'No home campus',
       status: 'Status',
       email: 'Email',
       phone: 'Phone',

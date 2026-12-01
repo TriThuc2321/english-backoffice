@@ -26,6 +26,8 @@ import { Gender, type EditableStatus } from '@/types/common';
 
 import GuardiansField from './GuardiansField';
 
+const NO_CAMPUS = 'none';
+
 type StudentFormProps = {
   form: UseFormReturn<CreateEditStudentFormData>;
   onSubmit: (data: CreateEditStudentFormData) => void;
@@ -133,7 +135,9 @@ const StudentForm = ({
               placeholder={t('students.form.homeCampus')}
               fullWidth
               selectedKey={field.value || null}
-              onSelectionChange={(key) => field.onChange(key ?? '')}
+              onSelectionChange={(key) =>
+                field.onChange(key == null || key === NO_CAMPUS ? '' : key)
+              }
             >
               <Label>{t('students.form.homeCampus')}</Label>
               <Select.Trigger>
@@ -142,6 +146,13 @@ const StudentForm = ({
               </Select.Trigger>
               <Select.Popover>
                 <ListBox>
+                  <ListBox.Item
+                    id={NO_CAMPUS}
+                    textValue={t('students.form.noHomeCampus')}
+                  >
+                    {t('students.form.noHomeCampus')}
+                    <ListBox.ItemIndicator />
+                  </ListBox.Item>
                   {(campuses?.data ?? []).map((campus) => (
                     <ListBox.Item
                       key={campus.id}

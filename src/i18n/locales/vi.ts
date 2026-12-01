@@ -416,6 +416,7 @@ const vi = {
       firstName: 'Tên',
       lastName: 'Họ',
       homeCampus: 'Cơ sở chính',
+      noHomeCampus: 'Không có cơ sở chính',
       status: 'Trạng thái',
       email: 'Email',
       phone: 'Điện thoại',
