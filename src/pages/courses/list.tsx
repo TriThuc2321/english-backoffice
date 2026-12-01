@@ -7,6 +7,7 @@ import { useNavigate, useSearchParams, type MetaFunction } from 'react-router';
 import { CoursesTable } from '@/components/courses';
 import MyButton from '@/components/shared/Button';
 import FilterSelect from '@/components/shared/FilterSelect';
+import { useCan } from '@/configs/casl/can.config';
 import { EMPTY_LIST } from '@/constants/common';
 import { useDebounce } from '@/hooks';
 import { useGetCourses } from '@/hooks/apis/courses';
@@ -33,11 +34,23 @@ export default function CoursesPage() {
   const [search, setSearch] = useState(searchParams.get('search') ?? '');
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: programsData } = useGetPrograms({ take: 1000 });
-  const { data: levelsData } = useGetLevels({
-    take: 1000,
-    programId: programParam || undefined,
-  });
+  const ability = useCan();
+  const canReadPrograms = ability.can(
+    PermissionAction.Read,
+    SubjectName.Programs,
+  );
+  const canReadLevels = ability.can(PermissionAction.Read, SubjectName.Levels);
+  const { data: programsData } = useGetPrograms(
+    { take: 1000 },
+    { enabled: canReadPrograms },
+  );
+  const { data: levelsData } = useGetLevels(
+    {
+      take: 1000,
+      programId: programParam || undefined,
+    },
+    { enabled: canReadLevels },
+  );
   const programs = programsData?.data ?? EMPTY_LIST;
   const levels = levelsData?.data ?? EMPTY_LIST;
 
@@ -86,26 +99,30 @@ export default function CoursesPage() {
                 placeholder={t('courses.searchPlaceholder')}
               />
             </TextField>
-            <FilterSelect
-              label={t('courses.filters.program')}
-              value={programId || ALL}
-              options={[
-                { id: ALL, label: t('courses.filters.allPrograms') },
-                ...programs.map((p) => ({ id: p.id, label: p.name })),
-              ]}
-              onChange={(value) => setFilter('programId', value)}
-            />
-            <FilterSelect
-              label={t('courses.filters.level')}
-              value={levelId || ALL}
-              options={[
-                { id: ALL, label: t('courses.filters.allLevels') },
-                ...levels
-                  .filter((l) => !programId || l.programId === programId)
-                  .map((l) => ({ id: l.id, label: l.name })),
-              ]}
-              onChange={(value) => setFilter('levelId', value)}
-            />
+            {canReadPrograms && (
+              <FilterSelect
+                label={t('courses.filters.program')}
+                value={programId || ALL}
+                options={[
+                  { id: ALL, label: t('courses.filters.allPrograms') },
+                  ...programs.map((p) => ({ id: p.id, label: p.name })),
+                ]}
+                onChange={(value) => setFilter('programId', value)}
+              />
+            )}
+            {canReadLevels && (
+              <FilterSelect
+                label={t('courses.filters.level')}
+                value={levelId || ALL}
+                options={[
+                  { id: ALL, label: t('courses.filters.allLevels') },
+                  ...levels
+                    .filter((l) => !programId || l.programId === programId)
+                    .map((l) => ({ id: l.id, label: l.name })),
+                ]}
+                onChange={(value) => setFilter('levelId', value)}
+              />
+            )}
           </div>
 
           <MyButton

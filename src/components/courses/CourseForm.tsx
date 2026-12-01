@@ -19,10 +19,13 @@ import type { CreateEditCourseFormData } from '@/schemas/course';
 import type { CourseLevel } from '@/types/course';
 
 import FilterSelect from '@/components/shared/FilterSelect';
+import NoAccessHint from '@/components/shared/NoAccessHint';
 import Section from '@/components/shared/Section';
 import { getEditableStatusItems } from '@/components/shared/status';
+import { useCan } from '@/configs/casl/can.config';
 import { useGetLevelById, useGetLevels } from '@/hooks/apis/levels';
 import { useGetPrograms } from '@/hooks/apis/programs';
+import { PermissionAction, SubjectName } from '@/types/auth';
 import { type EditableStatus } from '@/types/common';
 
 type CourseFormProps = {
@@ -58,14 +61,30 @@ const LevelPicker = ({
   const levelId = form.watch('levelId');
   const [pickedProgramId, setPickedProgramId] = useState<string | null>(null);
 
-  const { data: selectedLevel } = useGetLevelById(levelId);
+  const ability = useCan();
+  const canRead =
+    ability.can(PermissionAction.Read, SubjectName.Programs) &&
+    ability.can(PermissionAction.Read, SubjectName.Levels);
+
+  const { data: selectedLevel } = useGetLevelById(levelId, {
+    enabled: canRead,
+  });
   const programId = pickedProgramId ?? selectedLevel?.programId ?? '';
 
-  const { data: programs } = useGetPrograms({ take: 1000 });
-  const { data: levels } = useGetLevels({
-    take: 1000,
-    programId: programId || undefined,
-  });
+  const { data: programs } = useGetPrograms(
+    { take: 1000 },
+    { enabled: canRead },
+  );
+  const { data: levels } = useGetLevels(
+    {
+      take: 1000,
+      programId: programId || undefined,
+    },
+    { enabled: canRead },
+  );
+
+  if (!canRead)
+    return <NoAccessHint label={t('courses.form.level')} message="levels" />;
 
   return (
     <>

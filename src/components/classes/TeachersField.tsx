@@ -19,9 +19,13 @@ import { LuPlus, LuTrash2 } from 'react-icons/lu';
 
 import type { CreateEditClassFormData } from '@/schemas/class';
 
+import NoAccessHint from '@/components/shared/NoAccessHint';
 import Section from '@/components/shared/Section';
 import { useDebounce } from '@/hooks';
-import { useGetTeacherUsers } from '@/hooks/apis/classes';
+import {
+  useCanReadTeacherUsers,
+  useGetTeacherUsers,
+} from '@/hooks/apis/classes';
 import { ClassTeacherRole } from '@/types/class';
 
 import { teacherLabel } from './toClassPayload';
@@ -115,6 +119,7 @@ const TeachersField = ({ form }: TeachersFieldProps) => {
     name: 'teachers',
   });
   const teachers = useWatch({ control, name: 'teachers' });
+  const canPickTeachers = useCanReadTeacherUsers();
 
   const roleItems = Object.values(ClassTeacherRole).map((role) => ({
     value: role,
@@ -123,6 +128,13 @@ const TeachersField = ({ form }: TeachersFieldProps) => {
 
   const listMessage =
     errors.teachers?.message ?? errors.teachers?.root?.message;
+
+  if (!canPickTeachers)
+    return (
+      <Section title={t('classes.form.teachers')} columns={1}>
+        <NoAccessHint message="teachers" />
+      </Section>
+    );
 
   return (
     <Section title={t('classes.form.teachers')} columns={1}>

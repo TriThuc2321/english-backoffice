@@ -32,6 +32,12 @@ const vi = {
     basicInfo: 'Thông tin cơ bản',
     copy: 'Sao chép',
     copied: 'Đã sao chép',
+    noAccess: {
+      teachers: 'Bạn cần quyền xem vai trò và người dùng để chọn giáo viên',
+      campuses: 'Bạn cần quyền xem cơ sở để chọn cơ sở',
+      courses: 'Bạn cần quyền xem khóa học để chọn khóa học',
+      levels: 'Bạn cần quyền xem chương trình và cấp độ để chọn cấp độ',
+    },
   },
   nav: {
     dashboard: 'Tổng quan',

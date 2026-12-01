@@ -32,6 +32,13 @@ const en = {
     basicInfo: 'Basic Information',
     copy: 'Copy',
     copied: 'Copied to clipboard',
+    noAccess: {
+      teachers:
+        'You need permission to view roles and users to assign teachers',
+      campuses: 'You need permission to view campuses to choose one',
+      courses: 'You need permission to view courses to choose one',
+      levels: 'You need permission to view programs and levels to choose one',
+    },
   },
   nav: {
     dashboard: 'Dashboard',

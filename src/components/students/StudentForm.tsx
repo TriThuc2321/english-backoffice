@@ -19,9 +19,12 @@ import { useTranslation } from 'react-i18next';
 
 import type { CreateEditStudentFormData } from '@/schemas/student';
 
+import NoAccessHint from '@/components/shared/NoAccessHint';
 import Section from '@/components/shared/Section';
 import { getEditableStatusItems } from '@/components/shared/status';
+import { useCan } from '@/configs/casl/can.config';
 import { useGetCampuses } from '@/hooks/apis/campuses';
+import { PermissionAction, SubjectName } from '@/types/auth';
 import { Gender, type EditableStatus } from '@/types/common';
 
 import GuardiansField from './GuardiansField';
@@ -54,7 +57,14 @@ const StudentForm = ({
   ];
 
   const statusItems = getEditableStatusItems(t);
-  const { data: campuses } = useGetCampuses({ take: 1000 });
+  const canReadCampuses = useCan().can(
+    PermissionAction.Read,
+    SubjectName.Campuses,
+  );
+  const { data: campuses } = useGetCampuses(
+    { take: 1000 },
+    { enabled: canReadCampuses },
+  );
 
   const {
     control,
@@ -127,47 +137,56 @@ const StudentForm = ({
           )}
         />
 
-        <Controller
-          name="homeCampusId"
-          control={control}
-          render={({ field }) => (
-            <Select
-              placeholder={t('students.form.homeCampus')}
-              fullWidth
-              selectedKey={field.value || null}
-              onSelectionChange={(key) =>
-                field.onChange(key == null || key === NO_CAMPUS ? '' : key)
-              }
-            >
-              <Label>{t('students.form.homeCampus')}</Label>
-              <Select.Trigger>
-                <Select.Value />
-                <Select.Indicator />
-              </Select.Trigger>
-              <Select.Popover>
-                <ListBox>
-                  <ListBox.Item
-                    id={NO_CAMPUS}
-                    textValue={t('students.form.noHomeCampus')}
-                  >
-                    {t('students.form.noHomeCampus')}
-                    <ListBox.ItemIndicator />
-                  </ListBox.Item>
-                  {(campuses?.data ?? []).map((campus) => (
+        {!canReadCampuses && (
+          <NoAccessHint
+            label={t('students.form.homeCampus')}
+            message="campuses"
+          />
+        )}
+
+        {canReadCampuses && (
+          <Controller
+            name="homeCampusId"
+            control={control}
+            render={({ field }) => (
+              <Select
+                placeholder={t('students.form.homeCampus')}
+                fullWidth
+                selectedKey={field.value || null}
+                onSelectionChange={(key) =>
+                  field.onChange(key == null || key === NO_CAMPUS ? '' : key)
+                }
+              >
+                <Label>{t('students.form.homeCampus')}</Label>
+                <Select.Trigger>
+                  <Select.Value />
+                  <Select.Indicator />
+                </Select.Trigger>
+                <Select.Popover>
+                  <ListBox>
                     <ListBox.Item
-                      key={campus.id}
-                      id={campus.id}
-                      textValue={campus.name}
+                      id={NO_CAMPUS}
+                      textValue={t('students.form.noHomeCampus')}
                     >
-                      {campus.name}
+                      {t('students.form.noHomeCampus')}
                       <ListBox.ItemIndicator />
                     </ListBox.Item>
-                  ))}
-                </ListBox>
-              </Select.Popover>
-            </Select>
-          )}
-        />
+                    {(campuses?.data ?? []).map((campus) => (
+                      <ListBox.Item
+                        key={campus.id}
+                        id={campus.id}
+                        textValue={campus.name}
+                      >
+                        {campus.name}
+                        <ListBox.ItemIndicator />
+                      </ListBox.Item>
+                    ))}
+                  </ListBox>
+                </Select.Popover>
+              </Select>
+            )}
+          />
+        )}
 
         {showStatus && (
           <Controller

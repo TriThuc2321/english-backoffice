@@ -5,11 +5,15 @@ import type { GetLevelsParams } from '@/types/level';
 import { REACT_QUERY_KEYS } from '@/constants/reactQuery';
 import { levelApi } from '@/services/apis';
 
-const useGetLevels = (params: GetLevelsParams) =>
+const useGetLevels = (
+  params: GetLevelsParams,
+  options?: { enabled?: boolean },
+) =>
   useQuery({
     queryKey: [REACT_QUERY_KEYS.LEVEL.LIST, params],
     queryFn: () => levelApi.getAll(params),
     placeholderData: keepPreviousData,
+    enabled: options?.enabled,
   });
 
 export default useGetLevels;

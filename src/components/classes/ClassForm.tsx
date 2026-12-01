@@ -18,11 +18,14 @@ import { useTranslation } from 'react-i18next';
 import type { CreateEditClassFormData } from '@/schemas/class';
 
 import DateInput from '@/components/shared/DateInput';
+import NoAccessHint from '@/components/shared/NoAccessHint';
 import Section from '@/components/shared/Section';
+import { useCan } from '@/configs/casl/can.config';
 import ConfirmWrapper from '@/configs/ConfirmWrapper';
 import { useDebounce } from '@/hooks';
 import { useGetCampuses } from '@/hooks/apis/campuses';
 import { useGetCourses } from '@/hooks/apis/courses';
+import { PermissionAction, SubjectName } from '@/types/auth';
 import { ClassState, DeliveryMode } from '@/types/class';
 
 import SchedulesField from './SchedulesField';
@@ -56,10 +59,17 @@ const CoursePicker = ({
   const [search, setSearch] = useState<string | null>(null);
   const [pickedLabel, setPickedLabel] = useState(initialLabel);
   const debounced = useDebounce(search ?? '', 300);
-  const { data } = useGetCourses({
-    search: search === pickedLabel ? undefined : debounced || undefined,
-    take: 20,
-  });
+  const canRead = useCan().can(PermissionAction.Read, SubjectName.Courses);
+  const { data } = useGetCourses(
+    {
+      search: search === pickedLabel ? undefined : debounced || undefined,
+      take: 20,
+    },
+    { enabled: canRead },
+  );
+
+  if (!canRead)
+    return <NoAccessHint label={t('classes.form.course')} message="courses" />;
 
   const options = (data?.data ?? []).map((c) => ({
     id: c.id,
@@ -120,7 +130,14 @@ const ClassForm = ({
     setValue,
     formState: { errors, defaultValues },
   } = form;
-  const { data: campuses } = useGetCampuses({ take: 1000 });
+  const canReadCampuses = useCan().can(
+    PermissionAction.Read,
+    SubjectName.Campuses,
+  );
+  const { data: campuses } = useGetCampuses(
+    { take: 1000 },
+    { enabled: canReadCampuses },
+  );
   const deliveryMode = useWatch({ control, name: 'deliveryMode' });
   const state = useWatch({ control, name: 'state' });
   const submit = handleSubmit(onSubmit);
@@ -248,7 +265,11 @@ const ClassForm = ({
           )}
         />
 
-        {deliveryMode !== DeliveryMode.ONLINE && (
+        {deliveryMode !== DeliveryMode.ONLINE && !canReadCampuses && (
+          <NoAccessHint label={t('classes.form.campus')} message="campuses" />
+        )}
+
+        {deliveryMode !== DeliveryMode.ONLINE && canReadCampuses && (
           <Controller
             name="campusId"
             control={control}

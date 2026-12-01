@@ -8,10 +8,11 @@ import { ClassesTable } from '@/components/classes';
 import { TeacherPicker } from '@/components/classes/TeachersField';
 import MyButton from '@/components/shared/Button';
 import FilterSelect from '@/components/shared/FilterSelect';
+import { useCan } from '@/configs/casl/can.config';
 import { EMPTY_LIST } from '@/constants/common';
 import { useDebounce } from '@/hooks';
 import { useGetCampuses } from '@/hooks/apis/campuses';
-import { useGetClasses } from '@/hooks/apis/classes';
+import { useCanReadTeacherUsers, useGetClasses } from '@/hooks/apis/classes';
 import { useGetCourses } from '@/hooks/apis/courses';
 import { PermissionAction, SubjectName } from '@/types/auth';
 import { ClassState } from '@/types/class';
@@ -68,8 +69,24 @@ export default function ClassesPage() {
     );
   }, [debouncedSearch, searchParam, setSearchParams]);
 
-  const { data: campusesData } = useGetCampuses({ take: 1000 });
-  const { data: coursesData } = useGetCourses({ take: 1000 });
+  const ability = useCan();
+  const canReadCampuses = ability.can(
+    PermissionAction.Read,
+    SubjectName.Campuses,
+  );
+  const canReadCourses = ability.can(
+    PermissionAction.Read,
+    SubjectName.Courses,
+  );
+  const canReadTeachers = useCanReadTeacherUsers();
+  const { data: campusesData } = useGetCampuses(
+    { take: 1000 },
+    { enabled: canReadCampuses },
+  );
+  const { data: coursesData } = useGetCourses(
+    { take: 1000 },
+    { enabled: canReadCourses },
+  );
 
   const { data, isLoading } = useGetClasses({
     page,
@@ -100,30 +117,34 @@ export default function ClassesPage() {
                 placeholder={t('classes.searchPlaceholder')}
               />
             </TextField>
-            <FilterSelect
-              label={t('classes.filters.campus')}
-              value={campusId || ALL}
-              options={[
-                { id: ALL, label: t('classes.filters.allCampuses') },
-                ...(campusesData?.data ?? []).map((c) => ({
-                  id: c.id,
-                  label: c.name,
-                })),
-              ]}
-              onChange={(value) => setFilter('campusId', value)}
-            />
-            <FilterSelect
-              label={t('classes.filters.course')}
-              value={courseId || ALL}
-              options={[
-                { id: ALL, label: t('classes.filters.allCourses') },
-                ...(coursesData?.data ?? []).map((c) => ({
-                  id: c.id,
-                  label: c.name,
-                })),
-              ]}
-              onChange={(value) => setFilter('courseId', value)}
-            />
+            {canReadCampuses && (
+              <FilterSelect
+                label={t('classes.filters.campus')}
+                value={campusId || ALL}
+                options={[
+                  { id: ALL, label: t('classes.filters.allCampuses') },
+                  ...(campusesData?.data ?? []).map((c) => ({
+                    id: c.id,
+                    label: c.name,
+                  })),
+                ]}
+                onChange={(value) => setFilter('campusId', value)}
+              />
+            )}
+            {canReadCourses && (
+              <FilterSelect
+                label={t('classes.filters.course')}
+                value={courseId || ALL}
+                options={[
+                  { id: ALL, label: t('classes.filters.allCourses') },
+                  ...(coursesData?.data ?? []).map((c) => ({
+                    id: c.id,
+                    label: c.name,
+                  })),
+                ]}
+                onChange={(value) => setFilter('courseId', value)}
+              />
+            )}
             <FilterSelect
               label={t('classes.filters.state')}
               value={state || ALL}
@@ -136,14 +157,16 @@ export default function ClassesPage() {
               ]}
               onChange={(value) => setFilter('state', value)}
             />
-            <TeacherPicker
-              className="md:w-56"
-              label={t('classes.filters.teacher')}
-              value={teacherId}
-              selectedLabel=""
-              allowsClear
-              onChange={(id) => setFilter('teacherId', id)}
-            />
+            {canReadTeachers && (
+              <TeacherPicker
+                className="md:w-56"
+                label={t('classes.filters.teacher')}
+                value={teacherId}
+                selectedLabel=""
+                allowsClear
+                onChange={(id) => setFilter('teacherId', id)}
+              />
+            )}
           </div>
 
           <MyButton
