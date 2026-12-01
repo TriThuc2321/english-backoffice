@@ -18,3 +18,4 @@ export { default as gradingApi } from './grading';
 export { default as attemptApi } from './attempt';
 export { default as courseApi } from './course';
 export { default as classApi } from './class';
+export { default as enrollmentApi } from './enrollment';

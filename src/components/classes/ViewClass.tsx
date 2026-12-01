@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuPencil } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 
+import { ClassRoster } from '@/components/enrollments';
 import MyButton from '@/components/shared/Button';
 import DetailField, { InfoCard } from '@/components/shared/DetailField';
 import { getStatusLabel, statusColorMap } from '@/components/shared/status';
@@ -110,9 +111,9 @@ const ViewClass = ({ id }: ViewClassProps) => {
       </InfoCard>
 
       <InfoCard title={t('classes.rosterTitle')}>
-        <p className="text-default-500 text-sm sm:col-span-full">
-          {t('classes.rosterPlaceholder')}
-        </p>
+        <div className="sm:col-span-full">
+          <ClassRoster classItem={classItem} />
+        </div>
       </InfoCard>
 
       <InfoCard title={t('common.audit')}>

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuPencil } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 
+import { StudentEnrollmentHistory } from '@/components/enrollments';
 import MyButton from '@/components/shared/Button';
 import DetailField, { InfoCard } from '@/components/shared/DetailField';
 import { getStatusLabel, statusColorMap } from '@/components/shared/status';
@@ -103,6 +104,10 @@ const ViewStudent = ({ id }: ViewStudentProps) => {
             </div>
           </DetailField>
         ))}
+      </InfoCard>
+
+      <InfoCard title={t('enrollments.history.title')}>
+        <StudentEnrollmentHistory studentId={id} />
       </InfoCard>
 
       <InfoCard title={t('common.audit')}>
