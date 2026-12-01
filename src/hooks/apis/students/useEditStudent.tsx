@@ -22,6 +22,9 @@ const useEditStudent = () => {
       queryClient.invalidateQueries({
         queryKey: [REACT_QUERY_KEYS.STUDENT.LIST],
       });
+      queryClient.invalidateQueries({
+        queryKey: [REACT_QUERY_KEYS.ENROLLMENT.BY_CLASS],
+      });
     },
     onError: (err) => {
       toast.danger(t('students.toast.updateError'), {

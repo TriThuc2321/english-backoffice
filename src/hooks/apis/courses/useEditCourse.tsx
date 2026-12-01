@@ -22,6 +22,12 @@ const useEditCourse = () => {
       queryClient.invalidateQueries({
         queryKey: [REACT_QUERY_KEYS.COURSE.LIST],
       });
+      queryClient.invalidateQueries({
+        queryKey: [REACT_QUERY_KEYS.CLASS.LIST],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [REACT_QUERY_KEYS.CLASS.BY_ID],
+      });
     },
     onError: (err) => {
       toast.danger(t('courses.toast.updateError'), {

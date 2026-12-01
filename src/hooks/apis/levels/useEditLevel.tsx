@@ -22,6 +22,12 @@ const useEditLevel = () => {
       queryClient.invalidateQueries({
         queryKey: [REACT_QUERY_KEYS.LEVEL.LIST],
       });
+      queryClient.invalidateQueries({
+        queryKey: [REACT_QUERY_KEYS.COURSE.LIST],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [REACT_QUERY_KEYS.COURSE.BY_ID],
+      });
     },
     onError: (err) => {
       toast.danger(t('levels.toast.updateError'), {

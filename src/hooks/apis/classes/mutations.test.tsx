@@ -88,7 +88,7 @@ describe('useEditClass', () => {
     });
   });
 
-  it('leaves enrollments alone when the state is untouched', async () => {
+  it('refreshes enrollments even when only other fields change', async () => {
     server.use(
       http.patch(`${API_URL}/classes/:id`, () =>
         HttpResponse.json({ id: 'cls1' }),
@@ -98,8 +98,11 @@ describe('useEditClass', () => {
 
     await act(() => result.current.mutateAsync({ id: 'cls1', name: 'B' }));
 
-    expect(invalidate).not.toHaveBeenCalledWith({
+    expect(invalidate).toHaveBeenCalledWith({
       queryKey: [REACT_QUERY_KEYS.ENROLLMENT.BY_CLASS],
+    });
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: [REACT_QUERY_KEYS.ENROLLMENT.BY_STUDENT],
     });
   });
 });

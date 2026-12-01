@@ -22,15 +22,13 @@ const useEditClass = () => {
       queryClient.invalidateQueries({
         queryKey: [REACT_QUERY_KEYS.CLASS.LIST],
       });
-      // Finishing a class completes its active enrollments on the server.
-      if (payload.state) {
-        queryClient.invalidateQueries({
-          queryKey: [REACT_QUERY_KEYS.ENROLLMENT.BY_CLASS],
-        });
-        queryClient.invalidateQueries({
-          queryKey: [REACT_QUERY_KEYS.ENROLLMENT.BY_STUDENT],
-        });
-      }
+      // Enrollment rows embed class code/name, and finishing a class completes them.
+      queryClient.invalidateQueries({
+        queryKey: [REACT_QUERY_KEYS.ENROLLMENT.BY_CLASS],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [REACT_QUERY_KEYS.ENROLLMENT.BY_STUDENT],
+      });
     },
     onError: (err) => {
       toast.danger(t('classes.toast.updateError'), {

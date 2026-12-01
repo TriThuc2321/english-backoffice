@@ -22,6 +22,12 @@ const useEditProgram = () => {
       queryClient.invalidateQueries({
         queryKey: [REACT_QUERY_KEYS.PROGRAM.LIST],
       });
+      queryClient.invalidateQueries({
+        queryKey: [REACT_QUERY_KEYS.COURSE.LIST],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [REACT_QUERY_KEYS.COURSE.BY_ID],
+      });
     },
     onError: (err) => {
       toast.danger(t('programs.toast.updateError'), {
