@@ -4,7 +4,6 @@ import type { CreateEditLevelFormData } from '@/schemas/level';
 
 import { useCreateLevel } from '@/hooks/apis/levels';
 import useCreateEditLevelForm from '@/hooks/forms/useCreateEditLevel';
-import { LevelStatus } from '@/types/level';
 
 import LevelForm from './LevelForm';
 
@@ -20,8 +19,7 @@ const CreateLevel = ({ programId }: CreateLevelProps) => {
     defaultValues: {
       code: '',
       name: '',
-      displayOrder: 0,
-      status: LevelStatus.ACTIVE,
+      sortOrder: 0,
     },
   });
 
@@ -31,10 +29,9 @@ const CreateLevel = ({ programId }: CreateLevelProps) => {
         programId,
         code: payload.code,
         name: payload.name,
-        displayOrder: payload.displayOrder,
-        ageMin: payload.ageMin ?? undefined,
-        ageMax: payload.ageMax ?? undefined,
-        status: payload.status,
+        sortOrder: payload.sortOrder,
+        minAge: payload.minAge ?? null,
+        maxAge: payload.maxAge ?? null,
       });
       navigate(`/programs/${programId}`);
     } catch (error) {

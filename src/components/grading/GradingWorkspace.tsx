@@ -47,7 +47,7 @@ const GradingWorkspace = ({ id }: { id: string }) => {
             ? t('grading.screen.notFound')
             : t('grading.screen.loadError')}
         </p>
-        <Link to="/grading" className="text-accent hover:underline">
+        <Link to="/grading" className="link-nav">
           {t('grading.screen.backToQueue')}
         </Link>
       </div>

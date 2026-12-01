@@ -5,7 +5,8 @@ import type { CreateEditLevelFormData } from '@/schemas/level';
 
 import { useEditLevel, useGetLevelById } from '@/hooks/apis/levels';
 import useCreateEditLevelForm from '@/hooks/forms/useCreateEditLevel';
-import { LevelStatus } from '@/types/level';
+import { Status } from '@/types/common';
+import { dirtyPayload } from '@/utils/dirtyPayload';
 
 import LevelForm from './LevelForm';
 
@@ -23,8 +24,8 @@ const EditLevel = ({ levelId, programId }: EditLevelProps) => {
     defaultValues: {
       code: '',
       name: '',
-      displayOrder: 0,
-      status: LevelStatus.ACTIVE,
+      sortOrder: 0,
+      status: Status.ACTIVE,
     },
   });
 
@@ -33,10 +34,11 @@ const EditLevel = ({ levelId, programId }: EditLevelProps) => {
     form.reset({
       code: levelData.code ?? '',
       name: levelData.name ?? '',
-      displayOrder: levelData.displayOrder ?? 0,
-      ageMin: levelData.ageMin ?? null,
-      ageMax: levelData.ageMax ?? null,
-      status: levelData.status,
+      sortOrder: levelData.sortOrder ?? 0,
+      minAge: levelData.minAge,
+      maxAge: levelData.maxAge,
+      status:
+        levelData.status === Status.INACTIVE ? Status.INACTIVE : Status.ACTIVE,
     });
   }, [levelData, form]);
 
@@ -44,12 +46,7 @@ const EditLevel = ({ levelId, programId }: EditLevelProps) => {
     try {
       await editLevel({
         id: levelId,
-        code: payload.code,
-        name: payload.name,
-        displayOrder: payload.displayOrder,
-        ageMin: payload.ageMin ?? undefined,
-        ageMax: payload.ageMax ?? undefined,
-        status: payload.status,
+        ...dirtyPayload(payload, form.formState.dirtyFields),
       });
       navigate(`/programs/${programId}`);
     } catch (error) {
@@ -62,6 +59,7 @@ const EditLevel = ({ levelId, programId }: EditLevelProps) => {
   return (
     <LevelForm
       form={form}
+      showStatus
       onSubmit={onSubmit}
       isSubmitting={isEditing}
       onCancel={() => navigate(`/programs/${programId}`)}

@@ -5,7 +5,8 @@ import type { CreateEditProgramFormData } from '@/schemas/program';
 
 import { useEditProgram, useGetProgramById } from '@/hooks/apis/programs';
 import useCreateEditProgramForm from '@/hooks/forms/useCreateEditProgram';
-import { ProgramStatus } from '@/types/program';
+import { Status } from '@/types/common';
+import { dirtyPayload } from '@/utils/dirtyPayload';
 
 import ProgramForm from './ProgramForm';
 import ProgramSkeleton from './Skeleton';
@@ -24,7 +25,8 @@ const EditProgram = ({ id }: EditProgramProps) => {
       code: '',
       name: '',
       description: '',
-      status: ProgramStatus.ACTIVE,
+      sortOrder: 0,
+      status: Status.ACTIVE,
     },
   });
 
@@ -34,7 +36,11 @@ const EditProgram = ({ id }: EditProgramProps) => {
       code: programData.code ?? '',
       name: programData.name ?? '',
       description: programData.description ?? '',
-      status: programData.status,
+      sortOrder: programData.sortOrder ?? 0,
+      status:
+        programData.status === Status.INACTIVE
+          ? Status.INACTIVE
+          : Status.ACTIVE,
     });
   }, [programData, form]);
 
@@ -42,8 +48,7 @@ const EditProgram = ({ id }: EditProgramProps) => {
     try {
       await editProgram({
         id,
-        ...payload,
-        description: payload.description || undefined,
+        ...dirtyPayload(payload, form.formState.dirtyFields),
       });
       navigate('/programs');
     } catch (error) {
@@ -56,6 +61,7 @@ const EditProgram = ({ id }: EditProgramProps) => {
   return (
     <ProgramForm
       form={form}
+      showStatus
       onSubmit={onSubmit}
       isSubmitting={isEditing}
       onCancel={() => navigate('/programs')}

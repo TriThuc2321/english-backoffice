@@ -20,6 +20,8 @@ export enum SubjectName {
   Campuses = 'campus',
   Programs = 'program',
   Levels = 'level',
+  Courses = 'course',
+  Classes = 'class',
   Assessments = 'assessment',
 }
 

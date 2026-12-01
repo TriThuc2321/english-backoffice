@@ -2,8 +2,11 @@ import { toast } from '@heroui/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
+import type { ApiError } from '@/types/common';
+
 import { REACT_QUERY_KEYS } from '@/constants/reactQuery';
 import { levelApi } from '@/services/apis';
+import { errorMessage } from '@/utils/apiFeedback';
 
 const useCreateLevel = () => {
   const queryClient = useQueryClient();
@@ -19,7 +22,7 @@ const useCreateLevel = () => {
     },
     onError: (err) => {
       toast.danger(t('levels.toast.createError'), {
-        description: err.message,
+        description: errorMessage(err as ApiError, 'levels.toast.createError'),
       });
     },
   });

@@ -57,18 +57,25 @@ export default [
       route(':id/levels/:levelId/edit', './pages/programs/levels/edit.tsx'),
     ]),
 
+    ...prefix('courses', [
+      index('./pages/courses/list.tsx'),
+      route('create', './pages/courses/create.tsx'),
+      route(':id', './pages/courses/detail.tsx'),
+      route(':id/edit', './pages/courses/edit.tsx'),
+    ]),
+
+    ...prefix('classes', [
+      index('./pages/classes/list.tsx'),
+      route('create', './pages/classes/create.tsx'),
+      route(':id', './pages/classes/detail.tsx'),
+      route(':id/edit', './pages/classes/edit.tsx'),
+    ]),
+
     ...prefix('students', [
       index('./pages/students/list.tsx'),
       route('create', './pages/students/create.tsx'),
       route(':id', './pages/students/detail.tsx'),
       route(':id/edit', './pages/students/edit.tsx'),
-    ]),
-
-    ...prefix('teachers', [
-      index('./pages/teachers/list.tsx'),
-      route('create', './pages/teachers/create.tsx'),
-      route(':id', './pages/teachers/detail.tsx'),
-      route(':id/edit', './pages/teachers/edit.tsx'),
     ]),
 
     ...prefix('tests', [

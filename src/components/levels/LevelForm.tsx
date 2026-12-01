@@ -13,17 +13,15 @@ import { useTranslation } from 'react-i18next';
 import type { CreateEditLevelFormData } from '@/schemas/level';
 
 import Section from '@/components/shared/Section';
-import { LevelStatus } from '@/types/level';
-
-const STATUS_ITEMS = Object.values(LevelStatus)
-  .filter((v) => v !== LevelStatus.DELETED)
-  .map((v) => ({ label: v, value: v }));
+import { getEditableStatusItems } from '@/components/shared/status';
+import { type EditableStatus } from '@/types/common';
 
 type LevelFormProps = {
   form: UseFormReturn<CreateEditLevelFormData>;
   onSubmit: (data: CreateEditLevelFormData) => void;
   isSubmitting?: boolean;
   onCancel?: () => void;
+  showStatus?: boolean;
 };
 
 const LevelForm = ({
@@ -31,8 +29,10 @@ const LevelForm = ({
   onSubmit,
   isSubmitting,
   onCancel,
+  showStatus,
 }: LevelFormProps) => {
   const { t } = useTranslation();
+  const statusItems = getEditableStatusItems(t);
   const {
     control,
     handleSubmit,
@@ -54,7 +54,7 @@ const LevelForm = ({
               onBlur={field.onBlur}
               isInvalid={!!errors.code}
             >
-              <Label>{t('levels.form.code')}</Label>
+              <Label isRequired>{t('levels.form.code')}</Label>
               <Input ref={field.ref} placeholder={t('levels.form.code')} />
               <FieldError>{errors.code?.message}</FieldError>
             </TextField>
@@ -73,7 +73,7 @@ const LevelForm = ({
               onBlur={field.onBlur}
               isInvalid={!!errors.name}
             >
-              <Label>{t('levels.form.name')}</Label>
+              <Label isRequired>{t('levels.form.name')}</Label>
               <Input ref={field.ref} placeholder={t('levels.form.name')} />
               <FieldError>{errors.name?.message}</FieldError>
             </TextField>
@@ -81,7 +81,7 @@ const LevelForm = ({
         />
 
         <Controller
-          name="displayOrder"
+          name="sortOrder"
           control={control}
           render={({ field }) => (
             <TextField
@@ -90,55 +90,57 @@ const LevelForm = ({
               value={field.value != null ? String(field.value) : ''}
               onChange={(v) => field.onChange(v === '' ? undefined : Number(v))}
               onBlur={field.onBlur}
-              isInvalid={!!errors.displayOrder}
+              isInvalid={!!errors.sortOrder}
             >
-              <Label>{t('levels.form.displayOrder')}</Label>
+              <Label>{t('levels.form.sortOrder')}</Label>
               <Input ref={field.ref} type="number" min={0} />
-              <FieldError>{errors.displayOrder?.message}</FieldError>
+              <FieldError>{errors.sortOrder?.message}</FieldError>
             </TextField>
           )}
         />
 
-        <Controller
-          name="status"
-          control={control}
-          render={({ field }) => (
-            <Select
-              placeholder={t('levels.form.status')}
-              fullWidth
-              selectedKey={field.value ?? null}
-              onSelectionChange={(key) => {
-                if (key == null) return;
-                field.onChange(key as LevelStatus);
-              }}
-              isInvalid={!!errors.status}
-            >
-              <Label>{t('levels.form.status')}</Label>
-              <Select.Trigger>
-                <Select.Value />
-                <Select.Indicator />
-              </Select.Trigger>
-              <Select.Popover>
-                <ListBox>
-                  {STATUS_ITEMS.map((item) => (
-                    <ListBox.Item
-                      key={item.value}
-                      id={item.value}
-                      textValue={item.label}
-                    >
-                      {item.label}
-                      <ListBox.ItemIndicator />
-                    </ListBox.Item>
-                  ))}
-                </ListBox>
-              </Select.Popover>
-              <FieldError>{errors.status?.message}</FieldError>
-            </Select>
-          )}
-        />
+        {showStatus && (
+          <Controller
+            name="status"
+            control={control}
+            render={({ field }) => (
+              <Select
+                placeholder={t('levels.form.status')}
+                fullWidth
+                selectedKey={field.value ?? null}
+                onSelectionChange={(key) => {
+                  if (key == null) return;
+                  field.onChange(key as EditableStatus);
+                }}
+                isInvalid={!!errors.status}
+              >
+                <Label>{t('levels.form.status')}</Label>
+                <Select.Trigger>
+                  <Select.Value />
+                  <Select.Indicator />
+                </Select.Trigger>
+                <Select.Popover>
+                  <ListBox>
+                    {statusItems.map((item) => (
+                      <ListBox.Item
+                        key={item.value}
+                        id={item.value}
+                        textValue={item.label}
+                      >
+                        {item.label}
+                        <ListBox.ItemIndicator />
+                      </ListBox.Item>
+                    ))}
+                  </ListBox>
+                </Select.Popover>
+                <FieldError>{errors.status?.message}</FieldError>
+              </Select>
+            )}
+          />
+        )}
 
         <Controller
-          name="ageMin"
+          name="minAge"
           control={control}
           render={({ field }) => (
             <TextField
@@ -147,17 +149,17 @@ const LevelForm = ({
               value={field.value != null ? String(field.value) : ''}
               onChange={(v) => field.onChange(v === '' ? null : Number(v))}
               onBlur={field.onBlur}
-              isInvalid={!!errors.ageMin}
+              isInvalid={!!errors.minAge}
             >
-              <Label>{t('levels.form.ageMin')}</Label>
+              <Label>{t('levels.form.minAge')}</Label>
               <Input ref={field.ref} type="number" min={0} />
-              <FieldError>{errors.ageMin?.message}</FieldError>
+              <FieldError>{errors.minAge?.message}</FieldError>
             </TextField>
           )}
         />
 
         <Controller
-          name="ageMax"
+          name="maxAge"
           control={control}
           render={({ field }) => (
             <TextField
@@ -166,11 +168,11 @@ const LevelForm = ({
               value={field.value != null ? String(field.value) : ''}
               onChange={(v) => field.onChange(v === '' ? null : Number(v))}
               onBlur={field.onBlur}
-              isInvalid={!!errors.ageMax}
+              isInvalid={!!errors.maxAge}
             >
-              <Label>{t('levels.form.ageMax')}</Label>
+              <Label>{t('levels.form.maxAge')}</Label>
               <Input ref={field.ref} type="number" min={0} />
-              <FieldError>{errors.ageMax?.message}</FieldError>
+              <FieldError>{errors.maxAge?.message}</FieldError>
             </TextField>
           )}
         />
