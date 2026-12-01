@@ -55,11 +55,38 @@ const en = {
     roles: 'Roles',
     campuses: 'Campuses',
     programs: 'Programs',
+    courses: 'Courses',
+    classes: 'Classes',
     levels: 'Levels',
     group: {
       academic: 'Academic',
       assessment: 'Assessment',
       access: 'Access',
+    },
+  },
+  warnings: {
+    CLASS_FULL: 'Class is over capacity',
+    TEACHER_OVERLAP: 'Teacher schedule overlaps',
+  },
+  apiErrors: {
+    PROGRAM_IN_USE: 'This program is in use and cannot be deleted.',
+    LEVEL_IN_USE: 'This level is in use and cannot be deleted.',
+    COURSE_IN_USE: 'This course is in use and cannot be deleted.',
+    CLASS_IN_USE: 'This class is in use and cannot be deleted.',
+    STUDENT_IN_USE: 'This student is in use and cannot be deleted.',
+    PROGRAM_CODE_TAKEN: 'This program code is already taken.',
+    LEVEL_CODE_TAKEN: 'This level code is already taken.',
+    COURSE_CODE_TAKEN: 'This course code is already taken.',
+    CLASS_CODE_TAKEN: 'This class code is already taken.',
+    STUDENT_CODE_TAKEN: 'This student code is already taken.',
+    CLASS_NOT_OPEN: 'This class is not open for enrollment.',
+    ALREADY_ENROLLED: 'The student is already enrolled in this class.',
+    SAME_CLASS: 'Choose a different class to transfer to.',
+    ENROLLMENT_NOT_ACTIVE: 'This enrollment is no longer active.',
+  },
+  classes: {
+    toast: {
+      deleteError: 'Could not delete the class.',
     },
   },
   auth: {

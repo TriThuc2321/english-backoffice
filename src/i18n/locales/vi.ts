@@ -55,11 +55,38 @@ const vi = {
     roles: 'Vai trò',
     campuses: 'Cơ sở',
     programs: 'Chương trình',
+    courses: 'Khóa học',
+    classes: 'Lớp học',
     levels: 'Cấp độ',
     group: {
       academic: 'Học vụ',
       assessment: 'Kiểm tra',
       access: 'Truy cập',
+    },
+  },
+  warnings: {
+    CLASS_FULL: 'Lớp vượt sĩ số',
+    TEACHER_OVERLAP: 'Lịch giáo viên bị trùng',
+  },
+  apiErrors: {
+    PROGRAM_IN_USE: 'Không thể xóa chương trình đang được sử dụng.',
+    LEVEL_IN_USE: 'Không thể xóa cấp độ đang được sử dụng.',
+    COURSE_IN_USE: 'Không thể xóa khóa học đang được sử dụng.',
+    CLASS_IN_USE: 'Không thể xóa lớp đang được sử dụng.',
+    STUDENT_IN_USE: 'Không thể xóa học viên đang được sử dụng.',
+    PROGRAM_CODE_TAKEN: 'Mã chương trình đã tồn tại.',
+    LEVEL_CODE_TAKEN: 'Mã cấp độ đã tồn tại.',
+    COURSE_CODE_TAKEN: 'Mã khóa học đã tồn tại.',
+    CLASS_CODE_TAKEN: 'Mã lớp đã tồn tại.',
+    STUDENT_CODE_TAKEN: 'Mã học viên đã tồn tại.',
+    CLASS_NOT_OPEN: 'Lớp này không mở đăng ký.',
+    ALREADY_ENROLLED: 'Học viên đã đăng ký lớp này.',
+    SAME_CLASS: 'Hãy chọn lớp khác để chuyển.',
+    ENROLLMENT_NOT_ACTIVE: 'Lượt đăng ký này không còn hiệu lực.',
+  },
+  classes: {
+    toast: {
+      deleteError: 'Không thể xóa lớp.',
     },
   },
   auth: {
